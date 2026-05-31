@@ -1,25 +1,39 @@
 {
   "expo": {
-    "name": "elghella-app",
+    "name": "Elghella",
     "slug": "elghella-app",
+    "owner": "autonomy.owner",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "scheme": "elghella",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#04100B",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.elghella.app"
     },
     "android": {
+      "package": "com.elghella.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#04100B",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-image",
+      "expo-font"
+    ],
+    "extra": {
+      "mapboxPublicToken": "pk.eyJ1IjoiYXplZGRpbmV6ZWxsYWciLCJhIjoiY21sMDJ2cWN6MDF2eTNmczZjM3RrNGgzOCJ9.nj7bNijXa1rMWKui0LbpqA",
+      "eas": {
+        "projectId": "ef54c138-8cbe-41bc-a480-8584ccfa7b5a"
+      }
     }
   }
 }

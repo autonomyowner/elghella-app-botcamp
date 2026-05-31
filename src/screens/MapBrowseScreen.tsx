@@ -1,0 +1,141 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { View, ScrollView, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { DirectionView } from '../components/DirectionView';
+import { Txt } from '../components/Txt';
+import { Icon } from '../components/Icon';
+import { Tappable } from '../components/Tappable';
+import { Seg, Chips } from '../components/ui';
+import { RentRow, rentIcon } from '../components/cards';
+import { MapImpl } from '../map';
+import { useL } from '../i18n/LangProvider';
+import { colors } from '../theme/theme';
+import { MACHINES, COLDROOMS, MACHINE_KINDS, type RentItem } from '../data/mock';
+import { useAppNav } from '../navigation/types';
+
+export function MapBrowseScreen({ type }: { type: 'rent' | 'cold' }) {
+  const { t, lang } = useL();
+  const insets = useSafeAreaInsets();
+  const nav = useAppNav();
+  const isCold = type === 'cold';
+
+  const allItems: RentItem[] = isCold ? COLDROOMS : MACHINES;
+  const [view, setView] = useState<'map' | 'list'>('map');
+  const [kind, setKind] = useState<string>('all');
+  const [sel, setSel] = useState<string | null>(allItems[0]?.id ?? null);
+  const sheetRef = useRef<BottomSheet>(null);
+  const snapPoints = useMemo(() => [178, '46%', '90%'], []);
+
+  const items: RentItem[] = isCold
+    ? allItems
+    : (allItems as typeof MACHINES).filter((m) => kind === 'all' || m.kind.fr === kind);
+
+  const title = isCold ? t('tab_cold') : t('tab_rent');
+  const openItem = (item: RentItem) => nav.navigate('BookDetail', { id: item.id, kind: type });
+
+  const onMarker = (id: string) => {
+    setSel(id);
+    if (sheetRef.current) sheetRef.current.snapToIndex(1);
+  };
+
+  const countWord = isCold ? (lang === 'ar' ? 'غرفة' : 'chambres') : lang === 'ar' ? 'آلة' : 'machines';
+
+  const SheetHeader = (
+    <View style={{ paddingHorizontal: 18, paddingTop: 2, paddingBottom: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 }}>
+        <Txt role="display" weight={700} size={16} color="#fff" style={{ flexShrink: 1 }}>
+          {items.length} {countWord} · {t('near')}
+        </Txt>
+        <Tappable style={styles.filterBtn}>
+          <Icon name="sliders" size={15} color={colors.lime} />
+          <Txt weight={600} size={12.5} color={colors.tx}>
+            {t('filters')}
+          </Txt>
+        </Tappable>
+      </View>
+      {!isCold && (
+        <View style={{ marginHorizontal: -2 }}>
+          <Chips items={MACHINE_KINDS} value={kind} onChange={setKind} />
+        </View>
+      )}
+    </View>
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <DirectionView style={{ flex: 1 }}>
+        {/* floating header */}
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Txt role="display" weight={800} size={24} color="#fff" style={{ flex: 1 }}>
+              {title}
+            </Txt>
+            <View style={{ width: 150 }}>
+              <Seg
+                value={view}
+                onChange={setView}
+                options={[
+                  { id: 'map', label: t('map_view'), icon: 'pin' },
+                  { id: 'list', label: t('list_view'), icon: 'grid' },
+                ]}
+              />
+            </View>
+          </View>
+        </View>
+
+        {view === 'map' ? (
+          <>
+            <MapImpl items={items} selected={sel} onSelect={onMarker} kindIcon={(m) => rentIcon(m, type)} />
+            <BottomSheet
+              ref={sheetRef}
+              index={0}
+              snapPoints={snapPoints}
+              backgroundStyle={styles.sheetBg}
+              handleIndicatorStyle={{ backgroundColor: 'rgba(255,255,255,0.28)', width: 42 }}
+            >
+              {SheetHeader}
+              <BottomSheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140 }}>
+                {items.map((m) => (
+                  <RentRow key={m.id} item={m} type={type} selected={sel === m.id} onOpen={openItem} />
+                ))}
+              </BottomSheetScrollView>
+            </BottomSheet>
+          </>
+        ) : (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingTop: insets.top + 64, paddingHorizontal: 16, paddingBottom: 120 }}
+          >
+            {!isCold && (
+              <View style={{ marginBottom: 12 }}>
+                <Chips items={MACHINE_KINDS} value={kind} onChange={setKind} />
+              </View>
+            )}
+            <Txt size={12.5} color={colors.txMut} style={{ paddingHorizontal: 4, paddingBottom: 12 }}>
+              {items.length} {t('results')}
+            </Txt>
+            {items.map((m) => (
+              <RentRow key={m.id} item={m} type={type} onOpen={openItem} />
+            ))}
+          </ScrollView>
+        )}
+      </DirectionView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  filterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.glass,
+  },
+  sheetBg: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+});

@@ -1,0 +1,216 @@
+import React, { useState } from 'react';
+import { View, ScrollView, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRoute, RouteProp } from '@react-navigation/native';
+import Svg, { Path, Rect } from 'react-native-svg';
+import { DirectionView } from '../components/DirectionView';
+import { Txt } from '../components/Txt';
+import { Icon, IconName } from '../components/Icon';
+import { Glass } from '../components/Glass';
+import { Tappable } from '../components/Tappable';
+import { Photo } from '../components/Photo';
+import { GradientButton } from '../components/GradientButton';
+import { Tag, Rating, SectionHead } from '../components/ui';
+import { rentIcon } from '../components/cards';
+import { useL } from '../i18n/LangProvider';
+import { colors } from '../theme/theme';
+import { MACHINES, COLDROOMS, fmtDZD, loc, type RentItem, type ColdRoom } from '../data/mock';
+import { useAppNav, RootStackParamList } from '../navigation/types';
+
+const WEEKDAYS = {
+  fr: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+  ar: ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'],
+};
+
+export function BookDetailScreen() {
+  const { t, lang } = useL();
+  const insets = useSafeAreaInsets();
+  const nav = useAppNav();
+  const route = useRoute<RouteProp<RootStackParamList, 'BookDetail'>>();
+  const { kind } = route.params;
+  const isCold = kind === 'cold';
+  const pool: RentItem[] = isCold ? COLDROOMS : MACHINES;
+  const item = pool.find((x) => x.id === route.params.id) ?? pool[0];
+  const icon = rentIcon(item, kind);
+
+  const [days, setDays] = useState(3);
+  const [vol, setVol] = useState(isCold ? Math.min(50, (item as ColdRoom).m3) : 1);
+  const total = isCold ? item.price * vol * days : item.price * days;
+
+  const today = 14;
+  const sel0 = 16;
+  const sel1 = 16 + days - 1;
+  const cells = Array.from({ length: 35 }, (_, i) => i - 2);
+
+  const facts: { icon: IconName; k: string; v: string }[] = isCold
+    ? [
+        { icon: 'box', k: t('capacity'), v: `${(item as ColdRoom).m3} m³` },
+        { icon: 'thermo', k: t('temp'), v: (item as ColdRoom).temp },
+        { icon: 'pin', k: t('distance'), v: `${item.dist} km` },
+      ]
+    : [
+        { icon: 'pin', k: t('distance'), v: `${item.dist} km` },
+        { icon: 'check', k: t('available'), v: item.avail ? '✓' : '—' },
+        { icon: 'star', k: t('reviews'), v: String(item.reviews) },
+      ];
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <DirectionView style={{ flex: 1 }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 150 }}>
+          {/* hero */}
+          <View>
+            <Photo icon={icon} tone={isCold ? '#177a8a' : '#15705a'} h={250} r={0} />
+            <Glass strong style={[styles.backBtn, { top: insets.top + 8 }]}>
+              <Tappable onPress={() => nav.goBack()} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="arrowL" size={20} color="#fff" />
+              </Tappable>
+            </Glass>
+            <View style={{ position: 'absolute', top: insets.top + 10, right: 16 }}>
+              {item.avail ? <Tag ok>{t('available')}</Tag> : <Tag>{lang === 'ar' ? 'غير متوفر' : 'Indisponible'}</Tag>}
+            </View>
+          </View>
+
+          {/* content */}
+          <View style={{ marginTop: -24, backgroundColor: colors.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 20 }}>
+            <Txt role="display" weight={800} size={22} color="#fff" style={{ marginBottom: 6 }}>
+              {loc(item, lang)}
+            </Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Icon name="pin" size={14} color={colors.txMut} />
+                <Txt size={13} color={colors.txDim}>
+                  {loc(item.wilaya, lang)}
+                </Txt>
+              </View>
+              <Rating value={item.rating} count={item.reviews} sm />
+            </View>
+
+            {/* facts */}
+            <View style={{ flexDirection: 'row', gap: 10, marginVertical: 18 }}>
+              {facts.map((f, i) => (
+                <Glass key={i} style={styles.fact}>
+                  <Icon name={f.icon} size={18} color={colors.lime} />
+                  <Txt size={10.5} color={colors.txMut} style={{ marginTop: 8 }}>
+                    {f.k}
+                  </Txt>
+                  <Txt role="num" weight={700} size={13.5} color="#fff" style={{ marginTop: 2 }} numberOfLines={1}>
+                    {f.v}
+                  </Txt>
+                </Glass>
+              ))}
+            </View>
+
+            {/* mini static map */}
+            <View style={styles.miniMap}>
+              <LinearGradient colors={['#0a2317', '#051009']} style={StyleSheet.absoluteFill} />
+              <Svg width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice">
+                <Path d="M0,80 L120,60 200,90 300,55" stroke="#1d2f25" strokeWidth={8} fill="none" />
+                <Path d="M-10,30 C80,60 60,90 160,100 C240,108 230,60 320,80" stroke="#2d86a8" strokeWidth={4} fill="none" opacity={0.5} />
+                {[
+                  [60, 40, '#114a30'],
+                  [180, 70, '#0e3a27'],
+                  [240, 35, '#125537'],
+                ].map((f, i) => (
+                  <Rect key={i} x={f[0] as number} y={f[1] as number} width={46} height={34} rx={4} fill={f[2] as string} stroke="#061c12" />
+                ))}
+              </Svg>
+              <View style={{ position: 'absolute', left: '50%', top: '52%' }}>
+                <View style={{ transform: [{ translateX: -16 }, { translateY: -28 }], flexDirection: 'row', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, overflow: 'hidden' }}>
+                  <LinearGradient colors={['#2DC078', '#54E59B', '#8BF0BE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                  <Icon name={icon} size={15} color={colors.onAcc} />
+                </View>
+              </View>
+            </View>
+
+            {/* cold: capacity stepper */}
+            {isCold && (
+              <View style={{ marginBottom: 16 }}>
+                <SectionHead title={`${t('capacity')} (m³)`} />
+                <Glass style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16 }}>
+                  <Tappable onPress={() => setVol((v) => Math.max(5, v - 5))}>
+                    <Icon name="minusc" size={30} color={colors.lime} />
+                  </Tappable>
+                  <Txt role="num" weight={800} size={22} color="#fff">
+                    {vol} <Txt size={13} color={colors.txMut}>m³</Txt>
+                  </Txt>
+                  <Tappable onPress={() => setVol((v) => Math.min((item as ColdRoom).m3, v + 5))}>
+                    <Icon name="plusc" size={30} color={colors.lime} />
+                  </Tappable>
+                </Glass>
+              </View>
+            )}
+
+            {/* dates */}
+            <SectionHead title={t('select_dates')} />
+            <Glass style={{ borderRadius: 18, padding: 14, marginBottom: 18 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                {WEEKDAYS[lang].map((d, i) => (
+                  <View key={'h' + i} style={styles.cell}>
+                    <Txt weight={700} size={11} color={colors.txMut} align="center">
+                      {d}
+                    </Txt>
+                  </View>
+                ))}
+                {cells.map((n, i) => {
+                  const valid = n >= 1 && n <= 30;
+                  const inRange = n >= sel0 && n <= sel1;
+                  const edge = n === sel0 || n === sel1;
+                  const txtColor = !valid ? 'transparent' : edge ? colors.onAcc : inRange ? colors.lime : n < today ? colors.txMut : '#dfeee6';
+                  return (
+                    <Tappable
+                      key={'c' + i}
+                      onPress={() => {
+                        if (valid && n >= sel0) setDays(Math.max(1, n - sel0 + 1));
+                      }}
+                      style={[
+                        styles.cell,
+                        styles.dayCell,
+                        { backgroundColor: edge ? colors.lime : inRange ? 'rgba(67,224,140,0.12)' : 'transparent' },
+                      ]}
+                    >
+                      <Txt role="num" weight={edge ? 800 : 600} size={13} color={txtColor} align="center">
+                        {valid ? String(n) : ''}
+                      </Txt>
+                    </Tappable>
+                  );
+                })}
+              </View>
+            </Glass>
+          </View>
+        </ScrollView>
+
+        {/* sticky book bar */}
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 14, paddingBottom: insets.bottom + 12 }}>
+          <LinearGradient colors={['transparent', colors.bg]} locations={[0, 0.3]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View>
+              <Txt size={11} color={colors.txMut}>
+                {days} {lang === 'ar' ? 'أيام' : 'jours'}
+                {isCold ? ` · ${vol} m³` : ''}
+              </Txt>
+              <Txt role="num" weight={800} size={20} color="#fff">
+                {fmtDZD(total)}
+              </Txt>
+            </View>
+            <GradientButton style={{ flex: 1, paddingVertical: 15, gap: 8 }}>
+              <Icon name="calendar" size={19} color={colors.onAcc} />
+              <Txt role="display" weight={700} size={15} color={colors.onAcc}>
+                {isCold ? t('book_now') : t('rent_now')}
+              </Txt>
+            </GradientButton>
+          </View>
+        </View>
+      </DirectionView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  backBtn: { position: 'absolute', left: 16, width: 42, height: 42, borderRadius: 14 },
+  fact: { flex: 1, borderRadius: 16, padding: 11, paddingVertical: 13 },
+  miniMap: { height: 120, borderRadius: 18, overflow: 'hidden', marginBottom: 18, borderWidth: 1, borderColor: colors.line },
+  cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  dayCell: { borderRadius: 10 },
+});

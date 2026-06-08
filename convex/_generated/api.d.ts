@@ -9,7 +9,10 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as coldrooms from "../coldrooms.js";
 import type * as http from "../http.js";
+import type * as items from "../items.js";
+import type * as machines from "../machines.js";
 import type * as sales from "../sales.js";
 import type * as seed from "../seed.js";
 import type * as seedData from "../seedData.js";
@@ -22,7 +25,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  coldrooms: typeof coldrooms;
   http: typeof http;
+  items: typeof items;
+  machines: typeof machines;
   sales: typeof sales;
   seed: typeof seed;
   seedData: typeof seedData;

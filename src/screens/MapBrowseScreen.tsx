@@ -11,7 +11,9 @@ import { RentRow, rentIcon } from '../components/cards';
 import { MapImpl } from '../map';
 import { useL } from '../i18n/LangProvider';
 import { colors } from '../theme/theme';
-import { MACHINES, COLDROOMS, MACHINE_KINDS, type RentItem } from '../data/mock';
+import { MACHINE_KINDS, type RentItem } from '../data/mock';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
 
 export function MapBrowseScreen({ type }: { type: 'rent' | 'cold' }) {
@@ -20,16 +22,19 @@ export function MapBrowseScreen({ type }: { type: 'rent' | 'cold' }) {
   const nav = useAppNav();
   const isCold = type === 'cold';
 
-  const allItems: RentItem[] = isCold ? COLDROOMS : MACHINES;
   const [view, setView] = useState<'map' | 'list'>('map');
   const [kind, setKind] = useState<string>('all');
-  const [sel, setSel] = useState<string | null>(allItems[0]?.id ?? null);
+  const [sel, setSel] = useState<string | null>(null);
   const sheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => [178, '46%', '90%'], []);
 
-  const items: RentItem[] = isCold
-    ? allItems
-    : (allItems as typeof MACHINES).filter((m) => kind === 'all' || m.kind.fr === kind);
+  // machines.list filters by kind server-side; the inactive query is skipped.
+  const machineRows = useQuery(api.machines.list, isCold ? 'skip' : { kind });
+  const coldRows = useQuery(api.coldrooms.list, isCold ? {} : 'skip');
+  const items: RentItem[] = ((isCold ? coldRows : machineRows) ?? []).map((r) => ({
+    ...r,
+    id: r._id,
+  }));
 
   const title = isCold ? t('tab_cold') : t('tab_rent');
   const openItem = (item: RentItem) => nav.navigate('BookDetail', { id: item.id, kind: type });

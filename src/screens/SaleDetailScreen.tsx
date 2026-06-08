@@ -13,7 +13,9 @@ import { GradientButton } from '../components/GradientButton';
 import { Tag, Rating, SectionHead } from '../components/ui';
 import { useL } from '../i18n/LangProvider';
 import { colors, gradients } from '../theme/theme';
-import { SALES, SALE_CATS, fmtDZD, loc } from '../data/mock';
+import { SALE_CATS, fmtDZD, loc } from '../data/mock';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { useAppNav, RootStackParamList } from '../navigation/types';
 
 export function SaleDetailScreen() {
@@ -21,7 +23,17 @@ export function SaleDetailScreen() {
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
   const route = useRoute<RouteProp<RootStackParamList, 'SaleDetail'>>();
-  const item = SALES.find((s) => s.id === route.params.id) ?? SALES[0];
+  const item = useQuery(api.items.get, {
+    table: 'sales',
+    id: route.params.id,
+  }) as
+    | { fr: string; ar: string; cat: string; price: number; tone: string; seller: string; rating: number; cond: { fr: string; ar: string }; wilaya: { fr: string; ar: string } }
+    | null
+    | undefined;
+
+  if (!item) {
+    return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  }
   const cat = SALE_CATS.find((c) => c.id === item.cat);
 
   const facts: { icon: IconName; label: string; value: string }[] = [

@@ -5,7 +5,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useFonts } from 'expo-font';
+import { ConvexAuthProvider } from '@convex-dev/auth/react';
 
+import { convex, secureStorage } from './src/convex';
 import { LangProvider } from './src/i18n/LangProvider';
 import { fontMap } from './src/theme/typography';
 import { colors } from './src/theme/theme';
@@ -18,14 +20,16 @@ export default function App() {
   }
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <BottomSheetModalProvider>
-          <LangProvider>
-            <StatusBar style="light" />
-            <RootNavigator />
-          </LangProvider>
-        </BottomSheetModalProvider>
-      </SafeAreaProvider>
+      <ConvexAuthProvider client={convex} storage={secureStorage}>
+        <SafeAreaProvider>
+          <BottomSheetModalProvider>
+            <LangProvider>
+              <StatusBar style="light" />
+              <RootNavigator />
+            </LangProvider>
+          </BottomSheetModalProvider>
+        </SafeAreaProvider>
+      </ConvexAuthProvider>
     </GestureHandlerRootView>
   );
 }

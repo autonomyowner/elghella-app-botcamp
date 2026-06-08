@@ -15,7 +15,11 @@ import { Tag, Rating, SectionHead } from '../components/ui';
 import { rentIcon } from '../components/cards';
 import { useL } from '../i18n/LangProvider';
 import { colors } from '../theme/theme';
-import { MACHINES, COLDROOMS, fmtDZD, loc, type RentItem, type ColdRoom } from '../data/mock';
+import { Alert } from 'react-native';
+import { fmtDZD, loc, type ColdRoom } from '../data/mock';
+import { useQuery, useMutation } from 'convex/react';
+import { api } from '../../convex/_generated/api';
+import type { Doc } from '../../convex/_generated/dataModel';
 import { useAppNav, RootStackParamList } from '../navigation/types';
 
 const WEEKDAYS = {
@@ -30,17 +34,60 @@ export function BookDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'BookDetail'>>();
   const { kind } = route.params;
   const isCold = kind === 'cold';
-  const pool: RentItem[] = isCold ? COLDROOMS : MACHINES;
-  const item = pool.find((x) => x.id === route.params.id) ?? pool[0];
-  const icon = rentIcon(item, kind);
+  const raw = useQuery(api.items.get, {
+    table: isCold ? 'coldrooms' : 'machines',
+    id: route.params.id,
+  }) as Doc<'machines'> | Doc<'coldrooms'> | null | undefined;
 
   const [days, setDays] = useState(3);
-  const [vol, setVol] = useState(isCold ? Math.min(50, (item as ColdRoom).m3) : 1);
-  const total = isCold ? item.price * vol * days : item.price * days;
+  const [vol, setVol] = useState(isCold ? 50 : 1);
+  const [booking, setBooking] = useState(false);
+  const createBooking = useMutation(api.bookings.create);
+
+  if (!raw) {
+    return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  }
+
+  // Add `id` so the row matches the Machine/ColdRoom shape the UI expects.
+  const item = { ...raw, id: raw._id };
+  const icon = rentIcon(item, kind);
+  const capM3 = isCold ? (item as ColdRoom).m3 : 0;
+  const volClamped = isCold ? Math.min(vol, capM3) : vol;
+  const total = isCold ? item.price * volClamped * days : item.price * days;
 
   const today = 14;
   const sel0 = 16;
   const sel1 = 16 + days - 1;
+
+  // Calendar uses notional day-of-month numbers; derive ISO dates for the record.
+  const isoDay = (d: number) => `2026-07-${String(d).padStart(2, '0')}`;
+
+  const confirmBooking = async () => {
+    if (booking) return;
+    setBooking(true);
+    try {
+      await createBooking({
+        itemId: item._id,
+        itemType: isCold ? 'coldroom' : 'machine',
+        itemTitle: { fr: item.fr, ar: item.ar },
+        startDate: isoDay(sel0),
+        endDate: isoDay(sel1),
+        capacity: isCold ? volClamped : 1,
+      });
+      Alert.alert(
+        lang === 'ar' ? 'تم الحجز' : 'Réservation enregistrée',
+        lang === 'ar' ? 'يمكنك متابعتها في حسابك' : 'Retrouvez-la dans votre compte',
+      );
+      nav.goBack();
+    } catch (e) {
+      Alert.alert(
+        lang === 'ar' ? 'خطأ' : 'Erreur',
+        lang === 'ar' ? 'تعذّر إتمام الحجز' : 'La réservation a échoué',
+      );
+    } finally {
+      setBooking(false);
+    }
+  };
   const cells = Array.from({ length: 35 }, (_, i) => i - 2);
 
   const facts: { icon: IconName; k: string; v: string }[] = isCold
@@ -133,9 +180,9 @@ export function BookDetailScreen() {
                     <Icon name="minusc" size={30} color={colors.lime} />
                   </Tappable>
                   <Txt role="num" weight={800} size={22} color="#fff">
-                    {vol} <Txt size={13} color={colors.txMut}>m³</Txt>
+                    {volClamped} <Txt size={13} color={colors.txMut}>m³</Txt>
                   </Txt>
-                  <Tappable onPress={() => setVol((v) => Math.min((item as ColdRoom).m3, v + 5))}>
+                  <Tappable onPress={() => setVol((v) => Math.min(capM3, v + 5))}>
                     <Icon name="plusc" size={30} color={colors.lime} />
                   </Tappable>
                 </Glass>
@@ -188,13 +235,13 @@ export function BookDetailScreen() {
             <View>
               <Txt size={11} color={colors.txMut}>
                 {days} {lang === 'ar' ? 'أيام' : 'jours'}
-                {isCold ? ` · ${vol} m³` : ''}
+                {isCold ? ` · ${volClamped} m³` : ''}
               </Txt>
               <Txt role="num" weight={800} size={20} color="#fff">
                 {fmtDZD(total)}
               </Txt>
             </View>
-            <GradientButton style={{ flex: 1, paddingVertical: 15, gap: 8 }}>
+            <GradientButton onPress={confirmBooking} style={{ flex: 1, paddingVertical: 15, gap: 8, opacity: booking ? 0.6 : 1 }}>
               <Icon name="calendar" size={19} color={colors.onAcc} />
               <Txt role="display" weight={700} size={15} color={colors.onAcc}>
                 {isCold ? t('book_now') : t('rent_now')}

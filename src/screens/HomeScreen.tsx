@@ -13,7 +13,9 @@ import { SearchBar, SectionHead, Tag } from '../components/ui';
 import { SaleCard } from '../components/cards';
 import { useL } from '../i18n/LangProvider';
 import { colors, gradients, gradDir } from '../theme/theme';
-import { MACHINES, SALES, fmtDZD, loc, type SaleItem } from '../data/mock';
+import { fmtDZD, loc, type SaleItem } from '../data/mock';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
 
 const heroImg = require('../../assets/emerald-gradient.jpg');
@@ -56,8 +58,13 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
   const openSale = (item: SaleItem) => nav.navigate('SaleDetail', { id: item.id });
-  const nearby = MACHINES.filter((m) => m.avail).slice(0, 4);
-  const featured = SALES.slice(0, 4);
+  const salesRows = useQuery(api.sales.list, {});
+  const machineRows = useQuery(api.machines.list, {});
+  const nearby = (machineRows ?? [])
+    .filter((m) => m.avail)
+    .slice(0, 4)
+    .map((m) => ({ ...m, id: m._id }));
+  const featured = (salesRows ?? []).slice(0, 4).map((s) => ({ ...s, id: s._id }));
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

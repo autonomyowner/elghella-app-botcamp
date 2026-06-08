@@ -2,6 +2,7 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuthActions } from '@convex-dev/auth/react';
 import { DirectionView } from '../components/DirectionView';
 import { Txt } from '../components/Txt';
 import { Icon, IconName } from '../components/Icon';
@@ -11,20 +12,31 @@ import { Seg, Tag } from '../components/ui';
 import { useL } from '../i18n/LangProvider';
 import { colors, gradients } from '../theme/theme';
 import type { Lang } from '../i18n/strings';
+import { fmtDZD, loc } from '../data/mock';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 
 export function MeScreen() {
   const { t, lang, dir, setLang } = useL();
   const insets = useSafeAreaInsets();
+  const { signOut } = useAuthActions();
+
+  const profile = useQuery(api.me.profile, {});
+  const listings = useQuery(api.me.myListings, {}) ?? [];
+  const bookings = useQuery(api.me.myBookings, {}) ?? [];
+
+  const displayName = profile?.name?.trim() || (lang === 'ar' ? 'مستخدم' : 'Utilisateur');
+  const wilaya = lang === 'ar' ? profile?.wilayaAr : profile?.wilayaFr;
 
   const menu: [IconName, string][] =
     lang === 'ar'
-      ? [['box', 'إعلاناتي'], ['calendar', 'حجوزاتي'], ['heart', 'المفضّلة'], ['chat', 'الرسائل'], ['shield', 'الدفع والأمان'], ['sliders', 'الإعدادات']]
-      : [['box', 'Mes annonces'], ['calendar', 'Mes réservations'], ['heart', 'Favoris'], ['chat', 'Messages'], ['shield', 'Paiement & sécurité'], ['sliders', 'Paramètres']];
+      ? [['heart', 'المفضّلة'], ['chat', 'الرسائل'], ['shield', 'الدفع والأمان'], ['sliders', 'الإعدادات']]
+      : [['heart', 'Favoris'], ['chat', 'Messages'], ['shield', 'Paiement & sécurité'], ['sliders', 'Paramètres']];
 
   const stats: [string, string][] = [
-    ['12', lang === 'ar' ? 'إعلان' : 'annonces'],
-    ['4.8', lang === 'ar' ? 'تقييم' : 'note'],
-    ['37', lang === 'ar' ? 'صفقة' : 'ventes'],
+    [String(listings.length), lang === 'ar' ? 'إعلان' : 'annonces'],
+    [String(bookings.length), lang === 'ar' ? 'حجز' : 'réservations'],
+    [profile?.verified ? '✓' : '—', lang === 'ar' ? 'موثّق' : 'vérifié'],
   ];
 
   return (
@@ -40,27 +52,31 @@ export function MeScreen() {
             <View style={styles.avatar}>
               <LinearGradient colors={gradients.acc} locations={gradients.accLocations} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               <Txt role="display" weight={800} size={24} color={colors.onAcc}>
-                Y
+                {displayName.charAt(0).toUpperCase()}
               </Txt>
             </View>
             <View style={{ flex: 1 }}>
               <Txt role="display" weight={700} size={18} color="#fff">
-                Yacine Meziane
+                {displayName}
               </Txt>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>
-                <Icon name="pin" size={13} color={colors.txMut} />
-                <Txt size={12.5} color={colors.txDim}>
-                  {lang === 'ar' ? 'البليدة، الجزائر' : 'Blida, Algérie'}
-                </Txt>
-              </View>
-              <View style={{ marginTop: 6, flexDirection: 'row' }}>
-                <Tag ok style={{ paddingHorizontal: 8, paddingVertical: 2 }}>
-                  <Icon name="shield" size={11} color={colors.onAcc} />
-                  <Txt weight={700} size={11} color={colors.onAcc}>
-                    {t('verified')}
+              {!!wilaya && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>
+                  <Icon name="pin" size={13} color={colors.txMut} />
+                  <Txt size={12.5} color={colors.txDim}>
+                    {wilaya}
                   </Txt>
-                </Tag>
-              </View>
+                </View>
+              )}
+              {profile?.verified && (
+                <View style={{ marginTop: 6, flexDirection: 'row' }}>
+                  <Tag ok style={{ paddingHorizontal: 8, paddingVertical: 2 }}>
+                    <Icon name="shield" size={11} color={colors.onAcc} />
+                    <Txt weight={700} size={11} color={colors.onAcc}>
+                      {t('verified')}
+                    </Txt>
+                  </Tag>
+                </View>
+              )}
             </View>
           </Glass>
 
@@ -96,6 +112,64 @@ export function MeScreen() {
             </View>
           </Glass>
 
+          {/* my listings */}
+          <View style={{ marginBottom: 14 }}>
+            <Txt weight={700} size={14} color="#fff" style={{ marginBottom: 8, marginHorizontal: 2 }}>
+              {lang === 'ar' ? 'إعلاناتي' : 'Mes annonces'}
+            </Txt>
+            {listings.length === 0 ? (
+              <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center' }}>
+                <Txt size={12.5} color={colors.txMut}>
+                  {lang === 'ar' ? 'لا توجد إعلانات بعد' : 'Aucune annonce pour le moment'}
+                </Txt>
+              </Glass>
+            ) : (
+              <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
+                {listings.map((s, i) => (
+                  <View key={s._id} style={[styles.dataRow, i < listings.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
+                    <Icon name="box" size={18} color={colors.lime} />
+                    <Txt weight={600} size={13.5} color="#fff" style={{ flex: 1 }} numberOfLines={1}>
+                      {loc(s, lang)}
+                    </Txt>
+                    <Txt role="num" weight={700} size={13} color={colors.lime}>
+                      {fmtDZD(s.price)}
+                    </Txt>
+                  </View>
+                ))}
+              </Glass>
+            )}
+          </View>
+
+          {/* my bookings */}
+          <View style={{ marginBottom: 14 }}>
+            <Txt weight={700} size={14} color="#fff" style={{ marginBottom: 8, marginHorizontal: 2 }}>
+              {lang === 'ar' ? 'حجوزاتي' : 'Mes réservations'}
+            </Txt>
+            {bookings.length === 0 ? (
+              <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center' }}>
+                <Txt size={12.5} color={colors.txMut}>
+                  {lang === 'ar' ? 'لا توجد حجوزات بعد' : 'Aucune réservation pour le moment'}
+                </Txt>
+              </Glass>
+            ) : (
+              <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
+                {bookings.map((b, i) => (
+                  <View key={b._id} style={[styles.dataRow, i < bookings.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
+                    <Icon name="calendar" size={18} color={colors.lime} />
+                    <View style={{ flex: 1 }}>
+                      <Txt weight={600} size={13.5} color="#fff" numberOfLines={1}>
+                        {loc(b.itemTitle, lang)}
+                      </Txt>
+                      <Txt role="num" size={11.5} color={colors.txMut}>
+                        {b.startDate} → {b.endDate}
+                      </Txt>
+                    </View>
+                  </View>
+                ))}
+              </Glass>
+            )}
+          </View>
+
           {/* menu */}
           <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
             {menu.map((m, i) => (
@@ -108,6 +182,16 @@ export function MeScreen() {
               </Tappable>
             ))}
           </Glass>
+
+          {/* sign out */}
+          <Tappable onPress={signOut} style={{ marginTop: 14 }}>
+            <Glass style={[styles.menuRow, { borderRadius: 16 }]}>
+              <Icon name="arrowL" size={20} color="#ff8585" />
+              <Txt weight={600} size={14.5} color="#ff8585" style={{ flex: 1 }}>
+                {lang === 'ar' ? 'تسجيل الخروج' : 'Déconnexion'}
+              </Txt>
+            </Glass>
+          </Tappable>
         </ScrollView>
       </DirectionView>
     </View>
@@ -117,4 +201,5 @@ export function MeScreen() {
 const styles = StyleSheet.create({
   avatar: { width: 60, height: 60, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 15, paddingVertical: 15 },
+  dataRow: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 15, paddingVertical: 13 },
 });

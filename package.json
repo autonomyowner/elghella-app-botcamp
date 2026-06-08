@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^25.9.2",
     "@types/react": "~19.2.2",
     "convex-test": "^0.0.53",
     "jimp": "^0.22.12",

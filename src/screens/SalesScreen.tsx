@@ -9,7 +9,9 @@ import { SearchBar, Chips } from '../components/ui';
 import { SaleCard } from '../components/cards';
 import { useL } from '../i18n/LangProvider';
 import { colors } from '../theme/theme';
-import { SALES, SALE_CATS, type SaleItem } from '../data/mock';
+import { SALE_CATS, type SaleItem } from '../data/mock';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
 
 export function SalesScreen() {
@@ -18,7 +20,9 @@ export function SalesScreen() {
   const nav = useAppNav();
   const [cat, setCat] = useState<string>('all');
   const cats = [{ id: 'all', fr: 'Tout', ar: 'الكل', icon: 'grid' }, ...SALE_CATS];
-  const list = SALES.filter((s) => cat === 'all' || s.cat === cat);
+  const rows = useQuery(api.sales.list, { cat: cat === 'all' ? undefined : cat });
+  const loading = rows === undefined;
+  const list = (rows ?? []).map((s) => ({ ...s, id: s._id }));
   const openSale = (item: SaleItem) => nav.navigate('SaleDetail', { id: item.id });
 
   return (
@@ -47,7 +51,7 @@ export function SalesScreen() {
           </View>
 
           <Txt size={12.5} color={colors.txMut} style={{ paddingHorizontal: 4, paddingTop: 8, paddingBottom: 12 }}>
-            {list.length} {t('results')}
+            {loading ? '…' : `${list.length} ${t('results')}`}
           </Txt>
 
           <View style={styles.grid}>

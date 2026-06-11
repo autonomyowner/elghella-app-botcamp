@@ -91,6 +91,7 @@ const GLYPHS = {
   chevL: () => <Path d="m15 5-7 7 7 7" />,
   chevDown: () => <Path d="m5 9 7 7 7-7" />,
   plus: () => <Path d="M12 5v14M5 12h14" />,
+  x: () => <Path d="M6 6l12 12M18 6 6 18" />,
   filter: () => <Path d="M4 6h16M7 12h10M10 18h4" />,
   sliders: () => (
     <>

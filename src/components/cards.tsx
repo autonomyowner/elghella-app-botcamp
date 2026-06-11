@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { Image } from 'expo-image';
 import { Icon, IconName } from './Icon';
 import { Txt } from './Txt';
 import { Tappable } from './Tappable';
@@ -40,17 +41,26 @@ export function SaleCard({
   const cat = SALE_CATS.find((c) => c.id === item.cat);
   return (
     <Tappable onPress={() => onOpen(item)} style={[glass, { borderRadius: 20, overflow: 'hidden' }, style]}>
-      <Photo
-        icon={(cat?.icon as IconName) || 'leaf'}
-        tone={item.tone}
-        h={wide ? 150 : 118}
-        r={0}
-        badge={
+      {item.photoUrl ? (
+        <View style={{ height: wide ? 150 : 118 }}>
+          <Image source={{ uri: item.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
             <Tag>{loc(item.cond, lang)}</Tag>
           </View>
-        }
-      />
+        </View>
+      ) : (
+        <Photo
+          icon={(cat?.icon as IconName) || 'leaf'}
+          tone={item.tone}
+          h={wide ? 150 : 118}
+          r={0}
+          badge={
+            <View style={{ position: 'absolute', top: 10, left: 10 }}>
+              <Tag>{loc(item.cond, lang)}</Tag>
+            </View>
+          }
+        />
+      )}
       <View style={{ paddingHorizontal: 13, paddingTop: 11, paddingBottom: 13 }}>
         <Txt weight={700} size={13.5} lh={1.25} color="#fff" numberOfLines={2} style={{ minHeight: 34 }}>
           {loc(item, lang)}

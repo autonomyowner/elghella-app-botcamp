@@ -60,6 +60,8 @@ export function HomeScreen() {
   const openSale = (item: SaleItem) => nav.navigate('SaleDetail', { id: item.id });
   const salesRows = useQuery(api.sales.list, {});
   const machineRows = useQuery(api.machines.list, {});
+  const me = useQuery(api.me.profile, {});
+  const firstName = me?.name?.trim().split(/\s+/)[0];
   const nearby = (machineRows ?? [])
     .filter((m) => m.avail)
     .slice(0, 4)
@@ -82,7 +84,7 @@ export function HomeScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View>
                   <Txt size={13} color={colors.txDim}>
-                    {t('hi')}, Yacine 👋
+                    {t('hi')}{firstName ? `, ${firstName}` : ''} 👋
                   </Txt>
                   <Txt role="display" weight={800} size={27} color="#fff" style={{ marginTop: 2 }}>
                     {t('appName')}
@@ -96,7 +98,7 @@ export function HomeScreen() {
                   <View style={[styles.heroBtn, { overflow: 'hidden' }]}>
                     <LinearGradient colors={gradients.acc} locations={gradients.accLocations} {...gradDir(false)} style={StyleSheet.absoluteFill} />
                     <Txt role="display" weight={800} size={16} color={colors.onAcc}>
-                      I
+                      {firstName?.[0]?.toUpperCase() ?? '·'}
                     </Txt>
                   </View>
                 </View>

@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, TextInput, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { DirectionView } from '../components/DirectionView';
 import { Txt } from '../components/Txt';
 import { Icon } from '../components/Icon';
+import { Tappable } from '../components/Tappable';
 import { TopBar, Chips, Seg } from '../components/ui';
 import { GradientButton } from '../components/GradientButton';
 import { WilayaPicker } from '../components/WilayaPicker';
@@ -14,7 +17,10 @@ import { SALE_CATS } from '../data/mock';
 import { wilayaByFr } from '../data/wilayas';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
+import { Id } from '../../convex/_generated/dataModel';
 import { useAppNav } from '../navigation/types';
+
+const MAX_PHOTOS = 3;
 
 export function SellScreen() {
   const { t, lang } = useL();
@@ -24,10 +30,45 @@ export function SellScreen() {
   const [cond, setCond] = useState<'new' | 'used'>('new');
   const [title, setTitle] = useState('');
   const [priceText, setPriceText] = useState('');
+  const [phone, setPhone] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
   const me = useQuery(api.me.profile, {});
   const [wilayaFr, setWilayaFr] = useState<string>(me?.wilayaFr ?? 'Blida');
   const [busy, setBusy] = useState(false);
   const createSale = useMutation(api.sales.create);
+  const generateUploadUrl = useMutation(api.sales.generateUploadUrl);
+
+  const pickPhotos = async () => {
+    if (photos.length >= MAX_PHOTOS) return;
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit: MAX_PHOTOS - photos.length,
+      quality: 0.7,
+    });
+    if (!res.canceled) {
+      setPhotos((p) => [...p, ...res.assets.map((a) => a.uri)].slice(0, MAX_PHOTOS));
+    }
+  };
+
+  const removePhoto = (uri: string) => setPhotos((p) => p.filter((u) => u !== uri));
+
+  const uploadPhotos = async (): Promise<Id<'_storage'>[]> => {
+    const ids: Id<'_storage'>[] = [];
+    for (const uri of photos) {
+      const blob = await (await fetch(uri)).blob();
+      const uploadUrl = await generateUploadUrl({});
+      const result = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': blob.type || 'image/jpeg' },
+        body: blob,
+      });
+      if (!result.ok) throw new Error('Upload failed');
+      const { storageId } = await result.json();
+      ids.push(storageId);
+    }
+    return ids;
+  };
 
   const onSubmit = async () => {
     if (busy) return;
@@ -41,6 +82,7 @@ export function SellScreen() {
     }
     setBusy(true);
     try {
+      const photoIds = await uploadPhotos();
       const w = wilayaByFr(wilayaFr) ?? { fr: wilayaFr, ar: wilayaFr };
       await createSale({
         title: title.trim(),
@@ -48,6 +90,8 @@ export function SellScreen() {
         cat,
         cond: cond === 'new' ? { fr: 'Neuf', ar: 'جديد' } : { fr: 'Occasion', ar: 'مستعمل' },
         wilaya: { fr: w.fr, ar: w.ar },
+        phone: phone.trim() || undefined,
+        photoIds: photoIds.length ? photoIds : undefined,
       });
       nav.goBack();
     } catch (e) {
@@ -68,13 +112,23 @@ export function SellScreen() {
           <View style={{ paddingHorizontal: 18 }}>
             {/* photos */}
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 4, marginBottom: 18 }}>
-              <View style={styles.photoAdd}>
-                <Icon name="plus" size={26} color={colors.lime} />
-                <Txt weight={600} size={11} color={colors.lime} style={{ marginTop: 6 }}>
-                  {lang === 'ar' ? 'صورة' : 'Photo'}
-                </Txt>
-              </View>
-              {[0, 1].map((i) => (
+              {photos.length < MAX_PHOTOS && (
+                <Tappable onPress={pickPhotos} style={styles.photoAdd}>
+                  <Icon name="plus" size={26} color={colors.lime} />
+                  <Txt weight={600} size={11} color={colors.lime} style={{ marginTop: 6 }}>
+                    {lang === 'ar' ? 'صورة' : 'Photo'}
+                  </Txt>
+                </Tappable>
+              )}
+              {photos.map((uri) => (
+                <View key={uri} style={[styles.photoSlot, { overflow: 'hidden' }]}>
+                  <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                  <Tappable onPress={() => removePhoto(uri)} style={styles.photoRemove}>
+                    <Icon name="x" size={14} color="#fff" />
+                  </Tappable>
+                </View>
+              ))}
+              {Array.from({ length: Math.max(0, MAX_PHOTOS - 1 - photos.length) }).map((_, i) => (
                 <View key={i} style={styles.photoSlot} />
               ))}
             </View>
@@ -104,6 +158,21 @@ export function SellScreen() {
                 onChangeText={setPriceText}
                 keyboardType="number-pad"
                 placeholder="128 000"
+                placeholderTextColor={colors.txMut}
+              />
+            </View>
+
+            {/* phone */}
+            <View style={{ marginBottom: 14 }}>
+              <Txt weight={600} size={12.5} color={colors.txDim} style={{ marginBottom: 7 }}>
+                {lang === 'ar' ? 'رقم الهاتف (للتواصل)' : 'Téléphone (contact)'}
+              </Txt>
+              <TextInput
+                style={styles.input}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                placeholder="0555 12 34 56"
                 placeholderTextColor={colors.txMut}
               />
             </View>
@@ -147,7 +216,7 @@ export function SellScreen() {
           <GradientButton onPress={onSubmit} style={{ paddingVertical: 15, gap: 8, opacity: busy ? 0.6 : 1 }}>
             <Icon name="check" size={19} color={colors.onAcc} />
             <Txt role="display" weight={700} size={15} color={colors.onAcc}>
-              {t('post_listing')}
+              {busy ? (lang === 'ar' ? 'جارٍ النشر…' : 'Publication…') : t('post_listing')}
             </Txt>
           </GradientButton>
         </View>
@@ -169,5 +238,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   photoSlot: { width: 96, height: 96, borderRadius: 18, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line },
+  photoRemove: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(4,16,11,0.7)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   input: { paddingHorizontal: 15, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line, color: '#fff', fontSize: 14.5 },
 });

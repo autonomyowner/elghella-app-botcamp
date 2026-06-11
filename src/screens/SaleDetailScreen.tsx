@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Linking, Alert } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoute, RouteProp } from '@react-navigation/native';
@@ -27,7 +28,7 @@ export function SaleDetailScreen() {
     table: 'sales',
     id: route.params.id,
   }) as
-    | { fr: string; ar: string; cat: string; price: number; tone: string; seller: string; rating: number; cond: { fr: string; ar: string }; wilaya: { fr: string; ar: string } }
+    | { fr: string; ar: string; cat: string; price: number; tone: string; seller: string; rating: number; cond: { fr: string; ar: string }; wilaya: { fr: string; ar: string }; phone?: string; photoUrls?: string[] }
     | null
     | undefined;
 
@@ -35,6 +36,17 @@ export function SaleDetailScreen() {
     return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   }
   const cat = SALE_CATS.find((c) => c.id === item.cat);
+
+  const contactSeller = (via: 'call' | 'sms') => {
+    if (!item.phone) {
+      Alert.alert(
+        lang === 'ar' ? 'تنبيه' : 'Info',
+        lang === 'ar' ? 'لا يوجد رقم هاتف لهذا الإعلان' : "Aucun numéro de téléphone pour cette annonce",
+      );
+      return;
+    }
+    Linking.openURL(`${via === 'call' ? 'tel' : 'sms'}:${item.phone}`).catch(() => {});
+  };
 
   const facts: { icon: IconName; label: string; value: string }[] = [
     { icon: 'pin', label: lang === 'ar' ? 'الولاية' : 'Wilaya', value: loc(item.wilaya, lang) },
@@ -48,7 +60,11 @@ export function SaleDetailScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 150 }}>
           {/* hero */}
           <View>
-            <Photo icon={(cat?.icon as IconName) || 'leaf'} tone={item.tone} h={300} r={0} />
+            {item.photoUrls?.length ? (
+              <Image source={{ uri: item.photoUrls[0] }} style={{ height: 300 }} contentFit="cover" />
+            ) : (
+              <Photo icon={(cat?.icon as IconName) || 'leaf'} tone={item.tone} h={300} r={0} />
+            )}
             <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
               <Glass strong style={styles.roundBtn}>
                 <Tappable onPress={() => nav.goBack()} style={styles.roundBtnInner}>
@@ -128,10 +144,12 @@ export function SaleDetailScreen() {
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 14, paddingBottom: insets.bottom + 12 }}>
           <LinearGradient colors={['transparent', colors.bg]} locations={[0, 0.35]} style={StyleSheet.absoluteFill} pointerEvents="none" />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Glass strong style={{ width: 52, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="phone" size={20} color={colors.lime} />
+            <Glass strong style={{ width: 52, borderRadius: 15 }}>
+              <Tappable onPress={() => contactSeller('call')} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="phone" size={20} color={colors.lime} />
+              </Tappable>
             </Glass>
-            <GradientButton style={{ flex: 1, paddingVertical: 15, gap: 8 }}>
+            <GradientButton onPress={() => contactSeller('sms')} style={{ flex: 1, paddingVertical: 15, gap: 8 }}>
               <Icon name="chat" size={19} color={colors.onAcc} />
               <Txt role="display" weight={700} size={15} color={colors.onAcc}>
                 {t('contact_seller')}

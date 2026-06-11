@@ -31,6 +31,8 @@ export default defineSchema({
     seller: v.string(),
     rating: v.number(),
     ownerId: v.optional(v.id('users')), // undefined for seeded rows
+    photoIds: v.optional(v.array(v.id('_storage'))),
+    phone: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index('by_cat', ['cat'])

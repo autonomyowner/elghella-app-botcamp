@@ -27,7 +27,13 @@
     },
     "plugins": [
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Elghella utilise vos photos pour illustrer vos annonces."
+        }
+      ]
     ],
     "extra": {
       "mapboxPublicToken": "pk.eyJ1IjoiYXplZGRpbmV6ZWxsYWciLCJhIjoiY21sMDJ2cWN6MDF2eTNmczZjM3RrNGgzOCJ9.nj7bNijXa1rMWKui0LbpqA",

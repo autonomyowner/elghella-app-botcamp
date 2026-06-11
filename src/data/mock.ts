@@ -6,6 +6,7 @@ export interface SaleCat { id: string; fr: string; ar: string; icon: string; }
 export interface SaleItem {
   id: string; cat: string; fr: string; ar: string; price: number;
   cond: Loc; wilaya: Loc; seller: string; rating: number; tone: string;
+  photoUrl?: string | null;
 }
 export interface Kind { id: string; fr: string; ar: string; }
 export interface Machine {

@@ -14,7 +14,22 @@ export const list = query({
             .withIndex('by_cat', (q) => q.eq('cat', cat))
             .collect()
         : await ctx.db.query('sales').collect();
-    return rows.sort((a, b) => b.createdAt - a.createdAt);
+    const sorted = rows.sort((a, b) => b.createdAt - a.createdAt);
+    return Promise.all(
+      sorted.map(async (row) => ({
+        ...row,
+        photoUrl: row.photoIds?.[0] ? await ctx.storage.getUrl(row.photoIds[0]) : null,
+      })),
+    );
+  },
+});
+
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error('Not authenticated');
+    return await ctx.storage.generateUploadUrl();
   },
 });
 
@@ -25,10 +40,14 @@ export const create = mutation({
     cat: v.string(),
     cond: loc,
     wilaya: loc,
+    phone: v.optional(v.string()),
+    photoIds: v.optional(v.array(v.id('_storage'))),
   },
-  handler: async (ctx, { title, price, cat, cond, wilaya }) => {
+  handler: async (ctx, { title, price, cat, cond, wilaya, phone, photoIds }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error('Not authenticated');
+    if (!title.trim()) throw new Error('Title required');
+    if (price <= 0) throw new Error('Price must be positive');
     const user = await ctx.db.get(userId);
     return await ctx.db.insert('sales', {
       cat,
@@ -41,6 +60,8 @@ export const create = mutation({
       seller: user?.name ?? 'Vendeur',
       rating: 0,
       ownerId: userId,
+      phone: phone?.trim() || user?.phone,
+      photoIds,
       createdAt: Date.now(),
     });
   },

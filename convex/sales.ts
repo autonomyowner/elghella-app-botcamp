@@ -14,7 +14,22 @@ export const list = query({
             .withIndex('by_cat', (q) => q.eq('cat', cat))
             .collect()
         : await ctx.db.query('sales').collect();
-    const sorted = rows.sort((a, b) => b.createdAt - a.createdAt);
+
+    // Hide listings from sellers the signed-in user has blocked (UGC policy).
+    const userId = await getAuthUserId(ctx);
+    let visible = rows;
+    if (userId) {
+      const blocks = await ctx.db
+        .query('blocks')
+        .withIndex('by_user', (q) => q.eq('userId', userId))
+        .collect();
+      if (blocks.length) {
+        const blocked = new Set(blocks.map((b) => b.blockedUserId));
+        visible = rows.filter((r) => !r.ownerId || !blocked.has(r.ownerId));
+      }
+    }
+
+    const sorted = visible.sort((a, b) => b.createdAt - a.createdAt);
     return Promise.all(
       sorted.map(async (row) => ({
         ...row,

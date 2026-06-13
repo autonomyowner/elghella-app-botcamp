@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet, Linking, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Linking, Alert, Share } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,8 +15,9 @@ import { Tag, Rating, SectionHead } from '../components/ui';
 import { useL } from '../i18n/LangProvider';
 import { colors, gradients } from '../theme/theme';
 import { SALE_CATS, fmtDZD, loc } from '../data/mock';
-import { useQuery } from 'convex/react';
+import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
+import { Id } from '../../convex/_generated/dataModel';
 import { useAppNav, RootStackParamList } from '../navigation/types';
 
 export function SaleDetailScreen() {
@@ -28,14 +29,66 @@ export function SaleDetailScreen() {
     table: 'sales',
     id: route.params.id,
   }) as
-    | { fr: string; ar: string; cat: string; price: number; tone: string; seller: string; rating: number; cond: { fr: string; ar: string }; wilaya: { fr: string; ar: string }; phone?: string; photoUrls?: string[] }
+    | { fr: string; ar: string; cat: string; price: number; tone: string; seller: string; rating: number; cond: { fr: string; ar: string }; wilaya: { fr: string; ar: string }; phone?: string; photoUrls?: string[]; ownerId?: Id<'users'> }
     | null
     | undefined;
+
+  const reportContent = useMutation(api.moderation.reportContent);
+  const blockUser = useMutation(api.moderation.blockUser);
 
   if (!item) {
     return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   }
   const cat = SALE_CATS.find((c) => c.id === item.cat);
+
+  const onShare = () => {
+    Share.share({ message: `${loc(item, lang)} — ${fmtDZD(item.price)} · Elghella` }).catch(() => {});
+  };
+
+  const onReport = () => {
+    Alert.alert(
+      lang === 'ar' ? 'الإبلاغ عن الإعلان' : "Signaler l'annonce",
+      lang === 'ar' ? 'هل تريد الإبلاغ عن هذا المحتوى؟' : 'Voulez-vous signaler ce contenu ?',
+      [
+        { text: lang === 'ar' ? 'إلغاء' : 'Annuler', style: 'cancel' },
+        {
+          text: lang === 'ar' ? 'إبلاغ' : 'Signaler',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await reportContent({ targetType: 'sale', targetId: route.params.id, reason: 'reported from listing' });
+              Alert.alert(lang === 'ar' ? 'شكرًا' : 'Merci', lang === 'ar' ? 'تم استلام بلاغك.' : 'Votre signalement a été reçu.');
+            } catch {
+              /* ignore */
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const onBlock = () => {
+    if (!item.ownerId) return;
+    Alert.alert(
+      lang === 'ar' ? 'حظر البائع' : 'Bloquer le vendeur',
+      lang === 'ar' ? 'لن ترى إعلانات هذا البائع بعد الآن.' : 'Vous ne verrez plus les annonces de ce vendeur.',
+      [
+        { text: lang === 'ar' ? 'إلغاء' : 'Annuler', style: 'cancel' },
+        {
+          text: lang === 'ar' ? 'حظر' : 'Bloquer',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await blockUser({ blockedUserId: item.ownerId! });
+              nav.goBack();
+            } catch {
+              /* ignore */
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const contactSeller = (via: 'call' | 'sms') => {
     if (!item.phone) {
@@ -73,14 +126,14 @@ export function SaleDetailScreen() {
               </Glass>
               <View style={{ flexDirection: 'row', gap: 9 }}>
                 <Glass strong style={styles.roundBtn}>
-                  <View style={styles.roundBtnInner}>
-                    <Icon name="heart" size={20} color="#fff" />
-                  </View>
+                  <Tappable onPress={onReport} style={styles.roundBtnInner}>
+                    <Icon name="flag" size={19} color="#fff" />
+                  </Tappable>
                 </Glass>
                 <Glass strong style={styles.roundBtn}>
-                  <View style={styles.roundBtnInner}>
+                  <Tappable onPress={onShare} style={styles.roundBtnInner}>
                     <Icon name="share" size={19} color="#fff" />
-                  </View>
+                  </Tappable>
                 </Glass>
               </View>
             </View>
@@ -133,10 +186,20 @@ export function SaleDetailScreen() {
                   </Tag>
                 </View>
                 <View style={{ marginTop: 4 }}>
-                  <Rating value={item.rating} count={42} sm />
+                  <Rating value={item.rating} sm />
                 </View>
               </View>
             </Glass>
+
+            {/* moderation: block this seller (UGC policy) */}
+            {!!item.ownerId && (
+              <Tappable onPress={onBlock} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 4, marginBottom: 10 }}>
+                <Icon name="x" size={14} color={colors.txMut} />
+                <Txt weight={600} size={12.5} color={colors.txMut}>
+                  {lang === 'ar' ? 'حظر هذا البائع' : 'Bloquer ce vendeur'}
+                </Txt>
+              </Tappable>
+            )}
           </View>
         </ScrollView>
 

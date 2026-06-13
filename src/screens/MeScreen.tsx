@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Linking, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthActions } from '@convex-dev/auth/react';
@@ -13,13 +13,15 @@ import { useL } from '../i18n/LangProvider';
 import { colors, gradients } from '../theme/theme';
 import type { Lang } from '../i18n/strings';
 import { fmtDZD, loc } from '../data/mock';
-import { useQuery } from 'convex/react';
+import { PRIVACY_URL, TERMS_URL } from '../config';
+import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 
 export function MeScreen() {
   const { t, lang, dir, setLang } = useL();
   const insets = useSafeAreaInsets();
   const { signOut } = useAuthActions();
+  const deleteAccount = useMutation(api.me.deleteAccount);
 
   const profile = useQuery(api.me.profile, {});
   const listings = useQuery(api.me.myListings, {}) ?? [];
@@ -28,10 +30,37 @@ export function MeScreen() {
   const displayName = profile?.name?.trim() || (lang === 'ar' ? 'مستخدم' : 'Utilisateur');
   const wilaya = lang === 'ar' ? profile?.wilayaAr : profile?.wilayaFr;
 
-  const menu: [IconName, string][] =
-    lang === 'ar'
-      ? [['heart', 'المفضّلة'], ['chat', 'الرسائل'], ['shield', 'الدفع والأمان'], ['sliders', 'الإعدادات']]
-      : [['heart', 'Favoris'], ['chat', 'Messages'], ['shield', 'Paiement & sécurité'], ['sliders', 'Paramètres']];
+  const menu: [IconName, string, () => void][] = [
+    ['shield', lang === 'ar' ? 'سياسة الخصوصية' : 'Politique de confidentialité', () => Linking.openURL(PRIVACY_URL)],
+    ['doc', lang === 'ar' ? 'شروط الاستخدام' : "Conditions d'utilisation", () => Linking.openURL(TERMS_URL)],
+  ];
+
+  const onDeleteAccount = () => {
+    Alert.alert(
+      lang === 'ar' ? 'حذف الحساب' : 'Supprimer le compte',
+      lang === 'ar'
+        ? 'سيتم حذف حسابك وكل بياناتك نهائيًا. لا يمكن التراجع.'
+        : 'Votre compte et toutes vos données seront supprimés définitivement. Action irréversible.',
+      [
+        { text: lang === 'ar' ? 'إلغاء' : 'Annuler', style: 'cancel' },
+        {
+          text: lang === 'ar' ? 'حذف' : 'Supprimer',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteAccount({});
+              await signOut();
+            } catch {
+              Alert.alert(
+                lang === 'ar' ? 'خطأ' : 'Erreur',
+                lang === 'ar' ? 'تعذّر حذف الحساب' : 'Échec de la suppression',
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const stats: [string, string][] = [
     [String(listings.length), lang === 'ar' ? 'إعلان' : 'annonces'],
@@ -170,10 +199,10 @@ export function MeScreen() {
             )}
           </View>
 
-          {/* menu */}
+          {/* menu — legal */}
           <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
             {menu.map((m, i) => (
-              <Tappable key={i} style={[styles.menuRow, i < menu.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
+              <Tappable key={i} onPress={m[2]} style={[styles.menuRow, i < menu.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
                 <Icon name={m[0]} size={20} color={colors.lime} />
                 <Txt weight={600} size={14.5} color="#fff" style={{ flex: 1 }}>
                   {m[1]}
@@ -191,6 +220,16 @@ export function MeScreen() {
                 {lang === 'ar' ? 'تسجيل الخروج' : 'Déconnexion'}
               </Txt>
             </Glass>
+          </Tappable>
+
+          {/* delete account (Play policy: in-app account deletion) */}
+          <Tappable onPress={onDeleteAccount} style={{ marginTop: 10 }}>
+            <View style={[styles.menuRow, { borderRadius: 16, justifyContent: 'center', gap: 8 }]}>
+              <Icon name="trash" size={17} color={colors.txMut} />
+              <Txt weight={600} size={13} color={colors.txMut}>
+                {lang === 'ar' ? 'حذف الحساب' : 'Supprimer le compte'}
+              </Txt>
+            </View>
           </Tappable>
         </ScrollView>
       </DirectionView>

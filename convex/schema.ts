@@ -81,4 +81,22 @@ export default defineSchema({
     status: v.literal('requested'),
     createdAt: v.number(),
   }).index('by_user', ['userId']),
+
+  // UGC moderation: reports of objectionable listings or users (Play policy).
+  reports: defineTable({
+    reporterId: v.id('users'),
+    targetType: v.union(v.literal('sale'), v.literal('user')),
+    targetId: v.string(),
+    reason: v.string(),
+    createdAt: v.number(),
+  }).index('by_reporter', ['reporterId']),
+
+  // UGC moderation: a user hiding another user's listings (Play policy).
+  blocks: defineTable({
+    userId: v.id('users'),
+    blockedUserId: v.id('users'),
+    createdAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_user_and_blocked', ['userId', 'blockedUserId']),
 });

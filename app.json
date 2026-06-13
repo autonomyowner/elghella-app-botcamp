@@ -33,6 +33,16 @@
         {
           "photosPermission": "Elghella utilise vos photos pour illustrer vos annonces."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["arm64-v8a", "armeabi-v7a"],
+            "enableBundleCompression": true,
+            "enablePngCrunchInReleaseBuilds": true
+          }
+        }
       ]
     ],
     "extra": {

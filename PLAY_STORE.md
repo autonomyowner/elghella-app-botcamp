@@ -43,10 +43,14 @@ This guide covers the parts that can only be done by you in the **Play Console**
 Paste the privacy URL above.
 
 ### App access
-- The whole app is usable after a **free email sign-up**, so you can select
-  **"All functionality is available without special access."**
-- Safer option for reviewers: create one demo account in the app and enter it
-  here (Instructions + email + password) so the reviewer doesn't have to register.
+The whole app is usable after a free email sign-up, but provide this dedicated
+reviewer account (already created on production, ready to log in):
+
+- **Email:** `playreview@elghella.app`
+- **Password:** `Elghella#Review2026`
+
+In Play Console → App access, add an instruction like: "Log in with the provided
+email and password on the first screen to access all features."
 
 ### Ads
 - **No**, the app contains no ads.

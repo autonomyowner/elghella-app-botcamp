@@ -165,7 +165,7 @@ export function SellScreen() {
             {/* phone */}
             <View style={{ marginBottom: 14 }}>
               <Txt weight={600} size={12.5} color={colors.txDim} style={{ marginBottom: 7 }}>
-                {lang === 'ar' ? 'رقم الهاتف (للتواصل)' : 'Téléphone (contact)'}
+                {lang === 'ar' ? 'رقم الهاتف (اختياري)' : 'Téléphone (facultatif)'}
               </Txt>
               <TextInput
                 style={styles.input}

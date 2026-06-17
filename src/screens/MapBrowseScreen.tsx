@@ -16,13 +16,15 @@ import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
 
-export function MapBrowseScreen({ type }: { type: 'rent' | 'cold' }) {
+export function MapBrowseScreen() {
   const { t, lang } = useL();
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
+
+  const [type, setType] = useState<'rent' | 'cold'>('rent');
   const isCold = type === 'cold';
 
-  const [view, setView] = useState<'map' | 'list'>('map');
+  const [view, setView] = useState<'map' | 'list'>('list');
   const [kind, setKind] = useState<string>('all');
   const [sel, setSel] = useState<string | null>(null);
   const sheetRef = useRef<BottomSheet>(null);
@@ -36,7 +38,6 @@ export function MapBrowseScreen({ type }: { type: 'rent' | 'cold' }) {
     id: r._id,
   }));
 
-  const title = isCold ? t('tab_cold') : t('tab_rent');
   const openItem = (item: RentItem) => nav.navigate('BookDetail', { id: item.id, kind: type });
 
   const onMarker = (id: string) => {
@@ -70,22 +71,28 @@ export function MapBrowseScreen({ type }: { type: 'rent' | 'cold' }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <DirectionView style={{ flex: 1 }}>
-        {/* floating header */}
+        {/* floating header — what to browse (left) + map toggle (right) */}
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Txt role="display" weight={800} size={24} color="#fff" style={{ flex: 1 }}>
-              {title}
-            </Txt>
-            <View style={{ width: 150 }}>
+            <View style={{ flex: 1 }}>
               <Seg
-                value={view}
-                onChange={setView}
+                value={type}
+                onChange={setType}
                 options={[
-                  { id: 'map', label: t('map_view'), icon: 'pin' },
-                  { id: 'list', label: t('list_view'), icon: 'grid' },
+                  { id: 'rent', label: t('seg_machines'), icon: 'tractor' },
+                  { id: 'cold', label: t('tab_cold'), icon: 'snow' },
                 ]}
               />
             </View>
+            <Tappable
+              onPress={() => setView((v) => (v === 'map' ? 'list' : 'map'))}
+              style={styles.viewBtn}
+            >
+              <Icon name={view === 'map' ? 'grid' : 'pin'} size={18} color={colors.lime} />
+              <Txt weight={700} size={12.5} color={colors.tx}>
+                {view === 'map' ? t('list_view') : t('map_view')}
+              </Txt>
+            </Tappable>
           </View>
         </View>
 
@@ -143,4 +150,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.glass,
   },
   sheetBg: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  viewBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.glass,
+  },
 });

@@ -9,6 +9,8 @@ export const I18N = {
   tab_home: { fr: 'Accueil', ar: 'الرئيسية' },
   tab_sales: { fr: 'Matériel', ar: 'المعدات' },
   tab_rent: { fr: 'Location', ar: 'الكراء' },
+  tab_browse: { fr: 'Louer', ar: 'الكراء' },
+  seg_machines: { fr: 'Machines', ar: 'آلات' },
   tab_cold: { fr: 'Froid', ar: 'التبريد' },
   tab_me: { fr: 'Compte', ar: 'حسابي' },
   // home

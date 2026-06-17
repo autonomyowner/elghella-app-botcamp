@@ -16,10 +16,12 @@ import { fmtDZD, loc } from '../data/mock';
 import { PRIVACY_URL, TERMS_URL } from '../config';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
+import { useAppNav } from '../navigation/types';
 
 export function MeScreen() {
   const { t, lang, dir, setLang } = useL();
   const insets = useSafeAreaInsets();
+  const nav = useAppNav();
   const { signOut } = useAuthActions();
   const deleteAccount = useMutation(api.me.deleteAccount);
 
@@ -147,11 +149,19 @@ export function MeScreen() {
               {lang === 'ar' ? 'إعلاناتي' : 'Mes annonces'}
             </Txt>
             {listings.length === 0 ? (
-              <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center' }}>
-                <Txt size={12.5} color={colors.txMut}>
-                  {lang === 'ar' ? 'لا توجد إعلانات بعد' : 'Aucune annonce pour le moment'}
-                </Txt>
-              </Glass>
+              <Tappable onPress={() => nav.navigate('Sell')}>
+                <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center', gap: 6 }}>
+                  <Txt size={12.5} color={colors.txMut}>
+                    {lang === 'ar' ? 'لا توجد إعلانات بعد' : 'Aucune annonce pour le moment'}
+                  </Txt>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                    <Icon name="plus" size={15} color={colors.lime} />
+                    <Txt weight={700} size={13} color={colors.lime}>
+                      {lang === 'ar' ? 'انشر إعلان' : 'Publier une annonce'}
+                    </Txt>
+                  </View>
+                </Glass>
+              </Tappable>
             ) : (
               <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
                 {listings.map((s, i) => (
@@ -175,11 +185,19 @@ export function MeScreen() {
               {lang === 'ar' ? 'حجوزاتي' : 'Mes réservations'}
             </Txt>
             {bookings.length === 0 ? (
-              <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center' }}>
-                <Txt size={12.5} color={colors.txMut}>
-                  {lang === 'ar' ? 'لا توجد حجوزات بعد' : 'Aucune réservation pour le moment'}
-                </Txt>
-              </Glass>
+              <Tappable onPress={() => nav.navigate('rent')}>
+                <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center', gap: 6 }}>
+                  <Txt size={12.5} color={colors.txMut}>
+                    {lang === 'ar' ? 'لا توجد حجوزات بعد' : 'Aucune réservation pour le moment'}
+                  </Txt>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                    <Icon name="tractor" size={15} color={colors.lime} />
+                    <Txt weight={700} size={13} color={colors.lime}>
+                      {lang === 'ar' ? 'تصفّح الكراء' : 'Parcourir les locations'}
+                    </Txt>
+                  </View>
+                </Glass>
+              </Tappable>
             ) : (
               <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
                 {bookings.map((b, i) => (

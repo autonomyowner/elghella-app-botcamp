@@ -12,7 +12,6 @@ export type TabParamList = {
   home: undefined;
   sales: undefined;
   rent: undefined;
-  cold: undefined;
   me: undefined;
 };
 

@@ -24,8 +24,7 @@ function Tabs() {
     <Tab.Navigator tabBar={(props) => <GlassTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tab.Screen name="home" component={HomeScreen} />
       <Tab.Screen name="sales" component={SalesScreen} />
-      <Tab.Screen name="rent">{() => <MapBrowseScreen type="rent" />}</Tab.Screen>
-      <Tab.Screen name="cold">{() => <MapBrowseScreen type="cold" />}</Tab.Screen>
+      <Tab.Screen name="rent" component={MapBrowseScreen} />
       <Tab.Screen name="me" component={MeScreen} />
     </Tab.Navigator>
   );

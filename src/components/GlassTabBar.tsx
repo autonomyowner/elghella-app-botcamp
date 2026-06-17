@@ -14,8 +14,7 @@ import type { I18nKey } from '../i18n/strings';
 const TABS: { name: string; icon: IconName; key: I18nKey }[] = [
   { name: 'home', icon: 'home', key: 'tab_home' },
   { name: 'sales', icon: 'store', key: 'tab_sales' },
-  { name: 'rent', icon: 'tractor', key: 'tab_rent' },
-  { name: 'cold', icon: 'snow', key: 'tab_cold' },
+  { name: 'rent', icon: 'tractor', key: 'tab_browse' },
   { name: 'me', icon: 'user', key: 'tab_me' },
 ];
 

@@ -53,6 +53,14 @@ export function SellScreen() {
 
   const removePhoto = (uri: string) => setPhotos((p) => p.filter((u) => u !== uri));
 
+  // Live thousands grouping so prices read clearly while typing (onSubmit strips spaces).
+  const onPriceChange = (txt: string) => {
+    const digits = txt.replace(/[^\d]/g, '');
+    setPriceText(digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+  };
+
+  const ready = title.trim().length > 0 && (parseInt(priceText.replace(/\s/g, ''), 10) || 0) > 0;
+
   const uploadPhotos = async (): Promise<Id<'_storage'>[]> => {
     const ids: Id<'_storage'>[] = [];
     for (const uri of photos) {
@@ -110,6 +118,9 @@ export function SellScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: 140 }}>
           <TopBar title={t('post_listing')} onBack={() => nav.goBack()} />
           <View style={{ paddingHorizontal: 18 }}>
+            <Txt size={13} color={colors.txDim} style={{ marginTop: 2, marginBottom: 16 }}>
+              {lang === 'ar' ? 'صورة وعنوان وسعر تكفي للنشر.' : 'Une photo, un titre et un prix suffisent.'}
+            </Txt>
             {/* photos */}
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 4, marginBottom: 18 }}>
               {photos.length < MAX_PHOTOS && (
@@ -155,7 +166,7 @@ export function SellScreen() {
               <TextInput
                 style={styles.input}
                 value={priceText}
-                onChangeText={setPriceText}
+                onChangeText={onPriceChange}
                 keyboardType="number-pad"
                 placeholder="128 000"
                 placeholderTextColor={colors.txMut}
@@ -213,7 +224,7 @@ export function SellScreen() {
         {/* sticky submit */}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 14, paddingBottom: insets.bottom + 12 }}>
           <LinearGradient colors={['transparent', colors.bg]} locations={[0, 0.35]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-          <GradientButton onPress={onSubmit} style={{ paddingVertical: 15, gap: 8, opacity: busy ? 0.6 : 1 }}>
+          <GradientButton onPress={onSubmit} style={{ paddingVertical: 15, gap: 8, opacity: busy || !ready ? 0.55 : 1 }}>
             <Icon name="check" size={19} color={colors.onAcc} />
             <Txt role="display" weight={700} size={15} color={colors.onAcc}>
               {busy ? (lang === 'ar' ? 'جارٍ النشر…' : 'Publication…') : t('post_listing')}

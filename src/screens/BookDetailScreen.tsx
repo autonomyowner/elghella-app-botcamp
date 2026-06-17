@@ -39,7 +39,8 @@ export function BookDetailScreen() {
     id: route.params.id,
   }) as Doc<'machines'> | Doc<'coldrooms'> | null | undefined;
 
-  const [days, setDays] = useState(3);
+  const today = 14;
+  const [range, setRange] = useState({ start: 16, end: 18 });
   const [vol, setVol] = useState(isCold ? 50 : 1);
   const [booking, setBooking] = useState(false);
   const createBooking = useMutation(api.bookings.create);
@@ -53,11 +54,18 @@ export function BookDetailScreen() {
   const icon = rentIcon(item, kind);
   const capM3 = isCold ? (item as ColdRoom).m3 : 0;
   const volClamped = isCold ? Math.min(vol, capM3) : vol;
+
+  const sel0 = range.start;
+  const sel1 = range.end;
+  const days = sel1 - sel0 + 1;
   const total = isCold ? item.price * volClamped * days : item.price * days;
 
-  const today = 14;
-  const sel0 = 16;
-  const sel1 = 16 + days - 1;
+  // Two-tap range picker: 1st tap = start (single day), 2nd later tap = end.
+  // Any tap once a full range exists starts a fresh selection.
+  const onPickDay = (n: number) => {
+    if (n < today || n < 1 || n > 30) return;
+    setRange((r) => (r.start === r.end && n > r.start ? { start: r.start, end: n } : { start: n, end: n }));
+  };
 
   // Calendar uses notional day-of-month numbers; derive ISO dates for the record.
   const isoDay = (d: number) => `2026-07-${String(d).padStart(2, '0')}`;
@@ -191,6 +199,9 @@ export function BookDetailScreen() {
 
             {/* dates */}
             <SectionHead title={t('select_dates')} />
+            <Txt size={12.5} color={colors.txDim} style={{ marginTop: -4, marginBottom: 10, marginHorizontal: 2 }}>
+              {lang === 'ar' ? 'اضغط تاريخ البداية ثم تاريخ النهاية' : 'Touchez la date de début, puis la date de fin'}
+            </Txt>
             <Glass style={{ borderRadius: 18, padding: 14, marginBottom: 18 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                 {WEEKDAYS[lang].map((d, i) => (
@@ -202,19 +213,21 @@ export function BookDetailScreen() {
                 ))}
                 {cells.map((n, i) => {
                   const valid = n >= 1 && n <= 30;
+                  const past = valid && n < today;
                   const inRange = n >= sel0 && n <= sel1;
                   const edge = n === sel0 || n === sel1;
-                  const txtColor = !valid ? 'transparent' : edge ? colors.onAcc : inRange ? colors.lime : n < today ? colors.txMut : '#dfeee6';
+                  const isToday = n === today && !inRange;
+                  const txtColor = !valid ? 'transparent' : edge ? colors.onAcc : inRange ? colors.lime : past ? colors.txMut : '#dfeee6';
                   return (
                     <Tappable
                       key={'c' + i}
-                      onPress={() => {
-                        if (valid && n >= sel0) setDays(Math.max(1, n - sel0 + 1));
-                      }}
+                      onPress={() => onPickDay(n)}
                       style={[
                         styles.cell,
                         styles.dayCell,
                         { backgroundColor: edge ? colors.lime : inRange ? 'rgba(67,224,140,0.12)' : 'transparent' },
+                        isToday ? styles.todayCell : null,
+                        past ? { opacity: 0.45 } : null,
                       ]}
                     >
                       <Txt role="num" weight={edge ? 800 : 600} size={13} color={txtColor} align="center">
@@ -260,4 +273,5 @@ const styles = StyleSheet.create({
   miniMap: { height: 120, borderRadius: 18, overflow: 'hidden', marginBottom: 18, borderWidth: 1, borderColor: colors.line },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   dayCell: { borderRadius: 10 },
+  todayCell: { borderWidth: 1.5, borderColor: 'rgba(67,224,140,0.5)' },
 });

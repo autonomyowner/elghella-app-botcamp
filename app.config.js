@@ -12,5 +12,8 @@ module.exports = ({ config }) => ({
         RNMapboxMapsDownloadToken: process.env.MAPBOX_DOWNLOAD_TOKEN,
       },
     ],
+    // Strips the ARCore requirement Mapbox pulls in transitively, which made
+    // Google Play mark the app incompatible with non-ARCore devices.
+    './plugins/withoutArcore.js',
   ],
 });

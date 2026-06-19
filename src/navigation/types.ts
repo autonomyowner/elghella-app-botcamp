@@ -6,6 +6,9 @@ export type RootStackParamList = {
   SaleDetail: { id: string };
   BookDetail: { id: string; kind: 'rent' | 'cold' };
   Sell: undefined;
+  RentList: undefined;
+  Messages: undefined;
+  Chat: { conversationId: string; name: string };
 };
 
 export type TabParamList = {

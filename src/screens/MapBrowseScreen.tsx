@@ -132,6 +132,14 @@ export function MapBrowseScreen() {
             ))}
           </ScrollView>
         )}
+
+        {/* List your own machine / cold-room for rent */}
+        <Tappable onPress={() => nav.navigate('RentList')} style={styles.fab}>
+          <Icon name="plus" size={20} color={colors.onAcc} />
+          <Txt role="display" weight={700} size={13.5} color={colors.onAcc}>
+            {lang === 'ar' ? 'أجّر' : 'Louer'}
+          </Txt>
+        </Tappable>
       </DirectionView>
     </View>
   );
@@ -150,6 +158,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.glass,
   },
   sheetBg: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  fab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    borderRadius: 26,
+    backgroundColor: colors.lime,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
   viewBtn: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as bookings from "../bookings.js";
+import type * as chat from "../chat.js";
 import type * as coldrooms from "../coldrooms.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
@@ -30,6 +31,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   bookings: typeof bookings;
+  chat: typeof chat;
   coldrooms: typeof coldrooms;
   http: typeof http;
   items: typeof items;

@@ -44,6 +44,19 @@ export function BookDetailScreen() {
   const [vol, setVol] = useState(isCold ? 50 : 1);
   const [booking, setBooking] = useState(false);
   const createBooking = useMutation(api.bookings.create);
+  const openConversation = useMutation(api.chat.openConversation);
+
+  const messageOwner = async (ownerId: string, ownerName: string) => {
+    try {
+      const conversationId = await openConversation({ otherId: ownerId as never });
+      nav.navigate('Chat', { conversationId, name: ownerName });
+    } catch {
+      Alert.alert(
+        lang === 'ar' ? 'خطأ' : 'Erreur',
+        lang === 'ar' ? 'تعذّر فتح المحادثة' : "Impossible d'ouvrir la conversation",
+      );
+    }
+  };
 
   if (!raw) {
     return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
@@ -141,6 +154,19 @@ export function BookDetailScreen() {
               </View>
               <Rating value={item.rating} count={item.reviews} sm />
             </View>
+
+            {/* contact the owner (only for user-listed gear) */}
+            {item.ownerId && (
+              <Tappable
+                onPress={() => messageOwner(item.ownerId as string, item.owner)}
+                style={styles.contactBtn}
+              >
+                <Icon name="chat" size={17} color={colors.lime} />
+                <Txt weight={700} size={13.5} color={colors.lime}>
+                  {lang === 'ar' ? `مراسلة ${item.owner}` : `Contacter ${item.owner}`}
+                </Txt>
+              </Tappable>
+            )}
 
             {/* facts */}
             <View style={{ flexDirection: 'row', gap: 10, marginVertical: 18 }}>
@@ -270,6 +296,18 @@ export function BookDetailScreen() {
 const styles = StyleSheet.create({
   backBtn: { position: 'absolute', left: 16, width: 42, height: 42, borderRadius: 14 },
   fact: { flex: 1, borderRadius: 16, padding: 11, paddingVertical: 13 },
+  contactBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    marginTop: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.glass,
+  },
   miniMap: { height: 120, borderRadius: 18, overflow: 'hidden', marginBottom: 18, borderWidth: 1, borderColor: colors.line },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   dayCell: { borderRadius: 10 },

@@ -125,6 +125,17 @@ export function MeScreen() {
             ))}
           </View>
 
+          {/* messages */}
+          <Tappable onPress={() => nav.navigate('Messages')}>
+            <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, borderRadius: 16, marginBottom: 14 }}>
+              <Icon name="chat" size={20} color={colors.lime} />
+              <Txt weight={600} size={14.5} color="#fff" style={{ flex: 1 }}>
+                {lang === 'ar' ? 'الرسائل' : 'Messages'}
+              </Txt>
+              <Icon name="chevron" size={18} color={colors.txMut} />
+            </Glass>
+          </Tappable>
+
           {/* language toggle (live, no restart) */}
           <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, marginBottom: 14 }}>
             <Icon name="spark" size={20} color={colors.lime} />

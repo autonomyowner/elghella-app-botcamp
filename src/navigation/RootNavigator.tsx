@@ -13,6 +13,9 @@ import { MapBrowseScreen } from '../screens/MapBrowseScreen';
 import { SaleDetailScreen } from '../screens/SaleDetailScreen';
 import { BookDetailScreen } from '../screens/BookDetailScreen';
 import { SellScreen } from '../screens/SellScreen';
+import { RentListScreen } from '../screens/RentListScreen';
+import { MessagesScreen } from '../screens/MessagesScreen';
+import { ChatScreen } from '../screens/ChatScreen';
 import { AuthScreen } from '../screens/AuthScreen';
 import type { RootStackParamList } from './types';
 
@@ -49,6 +52,9 @@ function AppStack() {
       <Stack.Screen name="SaleDetail" component={SaleDetailScreen} options={{ presentation: 'modal' }} />
       <Stack.Screen name="BookDetail" component={BookDetailScreen} options={{ presentation: 'modal' }} />
       <Stack.Screen name="Sell" component={SellScreen} options={{ presentation: 'modal' }} />
+      <Stack.Screen name="RentList" component={RentListScreen} options={{ presentation: 'modal' }} />
+      <Stack.Screen name="Messages" component={MessagesScreen} />
+      <Stack.Screen name="Chat" component={ChatScreen} />
     </Stack.Navigator>
   );
 }

@@ -51,7 +51,12 @@ export default defineSchema({
     rating: v.number(),
     reviews: v.number(),
     avail: v.boolean(),
-  }).index('by_kind', ['kind.fr']),
+    ownerId: v.optional(v.id('users')), // undefined for seeded rows
+    phone: v.optional(v.string()),
+    createdAt: v.optional(v.number()),
+  })
+    .index('by_kind', ['kind.fr'])
+    .index('by_owner', ['ownerId']),
 
   coldrooms: defineTable({
     fr: v.string(),
@@ -68,7 +73,10 @@ export default defineSchema({
     rating: v.number(),
     reviews: v.number(),
     avail: v.boolean(),
-  }),
+    ownerId: v.optional(v.id('users')), // undefined for seeded rows
+    phone: v.optional(v.string()),
+    createdAt: v.optional(v.number()),
+  }).index('by_owner', ['ownerId']),
 
   bookings: defineTable({
     itemId: v.string(),
@@ -81,6 +89,28 @@ export default defineSchema({
     status: v.literal('requested'),
     createdAt: v.number(),
   }).index('by_user', ['userId']),
+
+  // 1:1 chat between two users. pairKey = sorted user ids joined, so a pair has
+  // exactly one conversation. lastAt drives recency sort in the inbox.
+  conversations: defineTable({
+    user1: v.id('users'),
+    user2: v.id('users'),
+    pairKey: v.string(),
+    lastText: v.optional(v.string()),
+    lastSenderId: v.optional(v.id('users')),
+    lastAt: v.number(),
+    createdAt: v.number(),
+  })
+    .index('by_pair', ['pairKey'])
+    .index('by_user1', ['user1', 'lastAt'])
+    .index('by_user2', ['user2', 'lastAt']),
+
+  messages: defineTable({
+    conversationId: v.id('conversations'),
+    senderId: v.id('users'),
+    text: v.string(),
+    createdAt: v.number(),
+  }).index('by_conversation', ['conversationId', 'createdAt']),
 
   // UGC moderation: reports of objectionable listings or users (Play policy).
   reports: defineTable({

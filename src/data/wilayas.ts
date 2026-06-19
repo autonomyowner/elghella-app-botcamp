@@ -11,7 +11,14 @@ const AR: Record<string, string> = {
   Relizane: 'غليزان', Adrar: 'أدرار', Blida: 'البليدة', Mascara: 'معسكر',
   Tiaret: 'تيارت', 'Aïn Defla': 'عين الدفلى', Médéa: 'المدية', Bouira: 'البويرة',
   Boumerdès: 'بومرداس', Alger: 'الجزائر', 'Tizi Ouzou': 'تيزي وزو',
+  "M'sila": 'المسيلة',
 };
+
+/* Launch zones — only these wilayas are enabled at the first stage. Others are
+   shown but grayed out. Keep as FR keys (the canonical ids). */
+export const LAUNCH_WILAYAS = ['Bouira', "M'sila", 'Sétif'];
+
+export const isLaunchWilaya = (fr: string): boolean => LAUNCH_WILAYAS.includes(fr);
 
 export const WILAYAS: Wilaya[] = Object.keys(WILAYA_COORDS).map((fr) => ({
   fr,

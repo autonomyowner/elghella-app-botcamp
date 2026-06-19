@@ -11,7 +11,7 @@ import { WilayaPicker } from '../components/WilayaPicker';
 import { useL } from '../i18n/LangProvider';
 import { colors } from '../theme/theme';
 import { MACHINE_KINDS } from '../data/mock';
-import { wilayaByFr } from '../data/wilayas';
+import { wilayaByFr, LAUNCH_WILAYAS, isLaunchWilaya } from '../data/wilayas';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
@@ -33,7 +33,9 @@ export function RentListScreen() {
   const [temp, setTemp] = useState('');
   const [phone, setPhone] = useState('');
   const me = useQuery(api.me.profile, {});
-  const [wilayaFr, setWilayaFr] = useState<string>(me?.wilayaFr ?? 'Blida');
+  const [wilayaFr, setWilayaFr] = useState<string>(
+    me?.wilayaFr && isLaunchWilaya(me.wilayaFr) ? me.wilayaFr : LAUNCH_WILAYAS[0],
+  );
   const [busy, setBusy] = useState(false);
   const createMachine = useMutation(api.machines.create);
   const createColdroom = useMutation(api.coldrooms.create);

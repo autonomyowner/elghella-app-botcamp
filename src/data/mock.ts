@@ -81,6 +81,7 @@ export const WILAYA_COORDS: Record<string, [number, number]> = {
   Biskra: [5.728, 34.85],
   Tipaza: [2.448, 36.589],
   Sétif: [5.408, 36.19],
+  "M'sila": [4.545, 35.705],
   Relizane: [0.556, 35.737],
   Adrar: [-0.294, 27.874],
   Blida: [2.83, 36.47],

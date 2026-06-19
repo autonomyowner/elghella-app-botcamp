@@ -43,6 +43,7 @@ export default defineSchema({
     ar: v.string(),
     kind: loc,
     price: v.number(),
+    priceUnit: v.optional(loc), // billing unit; defaults to per-day when absent
     x: v.number(),
     y: v.number(),
     wilaya: loc,

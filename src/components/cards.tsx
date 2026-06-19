@@ -161,7 +161,7 @@ export function RentRow({
             </Txt>
             <Txt size={11} color={colors.txMut}>
               {' '}
-              {t('per_day')}
+              {'priceUnit' in item && item.priceUnit ? loc(item.priceUnit, lang) : t('per_day')}
             </Txt>
           </Txt>
           <Rating value={item.rating} sm />

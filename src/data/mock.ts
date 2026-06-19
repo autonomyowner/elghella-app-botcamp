@@ -12,6 +12,7 @@ export interface Kind { id: string; fr: string; ar: string; }
 export interface Machine {
   id: string; fr: string; ar: string; kind: Loc; price: number; x: number; y: number;
   wilaya: Loc; dist: number; owner: string; rating: number; reviews: number; avail: boolean;
+  priceUnit?: Loc; // optional billing unit; defaults to per-day when absent
 }
 export interface ColdRoom {
   id: string; fr: string; ar: string; x: number; y: number; m3: number; temp: string;
@@ -52,6 +53,7 @@ export const MACHINES: Machine[] = [
   { id: 'm4', fr: 'Pulvérisateur 1200 L', ar: 'رشّاش 1200 ل', kind: { fr: 'Pulvérisateur', ar: 'رشّاش' }, price: 5500, x: 70, y: 52, wilaya: { fr: 'Aïn Defla', ar: 'عين الدفلى' }, dist: 9.4, owner: 'Ferme Soltani', rating: 4.6, reviews: 27, avail: false },
   { id: 'm5', fr: 'Tracteur 75 CV + remorque', ar: 'جرار 75 حصان + مقطورة', kind: { fr: 'Tracteur', ar: 'جرار' }, price: 8000, x: 24, y: 64, wilaya: { fr: 'Médéa', ar: 'المدية' }, dist: 15.6, owner: 'Omar K.', rating: 4.4, reviews: 12, avail: true },
   { id: 'm6', fr: 'Moissonneuse fourragère', ar: 'حاصدة أعلاف', kind: { fr: 'Moissonneuse', ar: 'حاصدة' }, price: 21000, x: 62, y: 70, wilaya: { fr: 'Bouira', ar: 'البويرة' }, dist: 18.0, owner: 'Coop Agricole', rating: 4.7, reviews: 41, avail: true },
+  { id: 'm7', fr: 'Moissonneuse', ar: 'حصادة', kind: { fr: 'Moissonneuse', ar: 'حاصدة' }, price: 5000, priceUnit: { fr: '/ heure', ar: '/ ساعة' }, x: 50, y: 50, wilaya: { fr: "M'sila", ar: 'المسيلة' }, dist: 6.0, owner: "Coop M'sila", rating: 4.7, reviews: 0, avail: true },
 ];
 
 export const MACHINE_KINDS: Kind[] = [

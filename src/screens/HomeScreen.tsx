@@ -101,7 +101,7 @@ export function HomeScreen() {
                         </Txt>
                         <Txt weight={600} size={10.5} color={colors.txMut}>
                           {' '}
-                          {t('per_day')}
+                          {m.priceUnit ? loc(m.priceUnit, lang) : t('per_day')}
                         </Txt>
                       </Txt>
                     </View>

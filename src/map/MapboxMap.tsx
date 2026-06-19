@@ -22,11 +22,11 @@ export function MapboxMap({ items, selected, onSelect, kindIcon }: MapViewProps)
   const d = gradDir(dir === 'rtl');
   return (
     <View style={StyleSheet.absoluteFill}>
-      <MapView style={StyleSheet.absoluteFill} styleURL={Mapbox.StyleURL.Dark} scaleBarEnabled={false} compassEnabled={false}>
+      <MapView style={StyleSheet.absoluteFill} styleURL={Mapbox.StyleURL.Light} scaleBarEnabled={false} compassEnabled={false}>
         <Camera defaultSettings={{ centerCoordinate: CENTER, zoomLevel: 5.4 }} />
         {items.map((m) => {
           const on = selected === m.id;
-          const fg = on ? colors.onAcc : m.avail ? '#eafff2' : colors.txDim;
+          const fg = on ? colors.onAcc : m.avail ? colors.tx : colors.txDim;
           return (
             <MarkerView key={m.id} coordinate={itemCoord(m)} allowOverlap anchor={{ x: 0.5, y: 1 }}>
               <Tappable onPress={() => onSelect(m.id)} style={{ alignItems: 'center' }}>
@@ -41,8 +41,8 @@ export function MapboxMap({ items, selected, onSelect, kindIcon }: MapViewProps)
                     borderRadius: 999,
                     overflow: 'hidden',
                     borderWidth: on ? 0 : 1,
-                    borderColor: colors.line2,
-                    backgroundColor: on ? 'transparent' : m.avail ? 'rgba(10,30,20,0.95)' : 'rgba(10,22,16,0.9)',
+                    borderColor: colors.line,
+                    backgroundColor: on ? 'transparent' : m.avail ? '#FFFFFF' : '#EEF3F0',
                   }}
                 >
                   {on && <LinearGradient colors={gradients.acc} locations={gradients.accLocations} start={d.start} end={d.end} style={StyleSheet.absoluteFill} />}
@@ -60,7 +60,7 @@ export function MapboxMap({ items, selected, onSelect, kindIcon }: MapViewProps)
                     borderTopWidth: 7,
                     borderLeftColor: 'transparent',
                     borderRightColor: 'transparent',
-                    borderTopColor: on ? '#54E59B' : 'rgba(10,30,20,0.95)',
+                    borderTopColor: on ? '#5D8A84' : '#FFFFFF',
                   }}
                 />
               </Tappable>

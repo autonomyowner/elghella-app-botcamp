@@ -1,12 +1,10 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DirectionView } from '../components/DirectionView';
 import { Txt } from '../components/Txt';
 import { Icon } from '../components/Icon';
-import { Glass } from '../components/Glass';
 import { Tappable } from '../components/Tappable';
 import { Photo } from '../components/Photo';
 import { SearchBar, SectionHead, Tag } from '../components/ui';
@@ -17,8 +15,6 @@ import { fmtDZD, loc, type SaleItem } from '../data/mock';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
-
-const heroImg = require('../../assets/emerald-gradient.jpg');
 
 export function HomeScreen() {
   const { t, lang } = useL();
@@ -41,16 +37,17 @@ export function HomeScreen() {
         <ScrollView showsVerticalScrollIndicator={false}>
           {/* hero */}
           <View style={{ paddingTop: insets.top + 14, paddingHorizontal: 18, paddingBottom: 26, overflow: 'hidden' }}>
-            <Image source={heroImg} style={StyleSheet.absoluteFill} contentFit="cover" />
             <LinearGradient
-              colors={['rgba(4,16,11,0.55)', 'rgba(4,16,11,0.2)', 'rgba(4,16,11,0.95)']}
-              locations={[0, 0.4, 1]}
+              colors={gradients.hero}
+              locations={[0, 0.48, 1]}
+              start={{ x: 0.1, y: 0 }}
+              end={{ x: 0.9, y: 1 }}
               style={StyleSheet.absoluteFill}
             />
             <View>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View>
-                  <Txt size={13} color={colors.txDim}>
+                  <Txt size={13} color="rgba(234,245,237,0.8)">
                     {t('hi')}{firstName ? `, ${firstName}` : ''} 👋
                   </Txt>
                   <Txt role="display" weight={800} size={27} color="#fff" style={{ marginTop: 2 }}>
@@ -58,10 +55,10 @@ export function HomeScreen() {
                   </Txt>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 9 }}>
-                  <Glass style={styles.heroBtn}>
+                  <View style={styles.heroBtn}>
                     <Icon name="bell" size={20} color="#fff" />
                     <View style={styles.dot} />
-                  </Glass>
+                  </View>
                   <View style={[styles.heroBtn, { overflow: 'hidden' }]}>
                     <LinearGradient colors={gradients.acc} locations={gradients.accLocations} {...gradDir(false)} style={StyleSheet.absoluteFill} />
                     <Txt role="display" weight={800} size={16} color={colors.onAcc}>
@@ -85,7 +82,7 @@ export function HomeScreen() {
                   <Tappable key={m.id} onPress={() => nav.navigate('rent')} style={styles.nearCard}>
                     <Photo
                       icon={m.kind.fr === 'Moissonneuse' ? 'truck' : 'tractor'}
-                      tone="#15705a"
+                      tone="#5D8A84"
                       h={96}
                       r={0}
                       badge={
@@ -95,7 +92,7 @@ export function HomeScreen() {
                       }
                     />
                     <View style={{ paddingHorizontal: 11, paddingTop: 9, paddingBottom: 11 }}>
-                      <Txt weight={700} size={12.5} color="#fff" numberOfLines={1}>
+                      <Txt weight={700} size={12.5} color={colors.tx} numberOfLines={1}>
                         {loc(m, lang)}
                       </Txt>
                       <Txt style={{ marginTop: 5 }}>
@@ -133,8 +130,18 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  heroBtn: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', top: 10, right: 11, width: 7, height: 7, borderRadius: 99, backgroundColor: colors.lime },
+  heroBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+  dot: { position: 'absolute', top: 10, right: 11, width: 7, height: 7, borderRadius: 99, backgroundColor: '#8FE3C2', borderWidth: 1.5, borderColor: '#2E4B49' },
   nearCard: { width: 158, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
 });

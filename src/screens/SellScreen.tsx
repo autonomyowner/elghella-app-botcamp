@@ -256,9 +256,9 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(4,16,11,0.7)',
+    backgroundColor: 'rgba(33,58,55,0.7)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  input: { paddingHorizontal: 15, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line, color: '#fff', fontSize: 14.5 },
+  input: { paddingHorizontal: 15, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line, color: colors.tx, fontSize: 14.5 },
 });

@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.glass,
     borderWidth: 1,
     borderColor: colors.line,
-    color: '#fff',
+    color: colors.tx,
     fontSize: 15,
     marginBottom: 12,
   },

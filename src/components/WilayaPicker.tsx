@@ -38,7 +38,7 @@ export function WilayaPicker({
               borderColor: colors.line,
             }}
           >
-            <Txt size={13} weight={600} color={active ? colors.onAcc : '#fff'}>
+            <Txt size={13} weight={600} color={active ? colors.onAcc : colors.tx}>
               {lang === 'ar' ? w.ar : w.fr}
             </Txt>
           </Tappable>

@@ -62,7 +62,7 @@ export function SaleCard({
         />
       )}
       <View style={{ paddingHorizontal: 13, paddingTop: 11, paddingBottom: 13 }}>
-        <Txt weight={700} size={13.5} lh={1.25} color="#fff" numberOfLines={2} style={{ minHeight: 34 }}>
+        <Txt weight={700} size={13.5} lh={1.25} color={colors.tx} numberOfLines={2} style={{ minHeight: 34 }}>
           {loc(item, lang)}
         </Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7, marginBottom: 9 }}>
@@ -90,7 +90,7 @@ export function SaleTile({ item, onOpen }: { item: SaleItem; onOpen: (i: SaleIte
     <Tappable onPress={() => onOpen(item)} style={[glass, { width: 172, borderRadius: 18, overflow: 'hidden' }]}>
       <Photo icon={(cat?.icon as IconName) || 'leaf'} tone={item.tone} h={104} r={0} />
       <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 }}>
-        <Txt weight={700} size={13} lh={1.25} color="#fff" numberOfLines={2} style={{ height: 34 }}>
+        <Txt weight={700} size={13} lh={1.25} color={colors.tx} numberOfLines={2} style={{ height: 34 }}>
           {loc(item, lang)}
         </Txt>
         <Txt role="num" weight={800} size={14.5} color={colors.lime} style={{ marginTop: 7 }}>
@@ -126,20 +126,20 @@ export function RentRow({
         borderRadius: 18,
         borderWidth: 1,
         borderColor: selected ? colors.lime : colors.line,
-        backgroundColor: selected ? 'rgba(67,224,140,0.08)' : colors.glass,
+        backgroundColor: selected ? 'rgba(78,121,117,0.08)' : colors.glass,
       }}
     >
       <Photo
         icon={icon}
-        tone={item.avail ? '#1c8a5f' : '#3a4a42'}
+        tone={item.avail ? '#5D8A84' : '#9CABA6'}
         h={74}
         r={14}
         style={{ width: 74 }}
-        badge={!item.avail ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(4,16,11,0.5)' }]} /> : undefined}
+        badge={!item.avail ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(33,58,55,0.45)' }]} /> : undefined}
       />
       <View style={{ flex: 1, minWidth: 0, justifyContent: 'space-between', paddingVertical: 2 }}>
         <View>
-          <Txt weight={700} size={14.5} lh={1.2} color="#fff" numberOfLines={1}>
+          <Txt weight={700} size={14.5} lh={1.2} color={colors.tx} numberOfLines={1}>
             {loc(item, lang)}
           </Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 }}>

@@ -27,7 +27,7 @@ export default function App() {
           <SafeAreaProvider>
             <BottomSheetModalProvider>
               <LangProvider>
-                <StatusBar style="light" />
+                <StatusBar style="dark" />
                 <RootNavigator />
               </LangProvider>
             </BottomSheetModalProvider>

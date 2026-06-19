@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 13,
     fontSize: 15,
-    color: '#fff',
+    color: colors.tx,
     marginBottom: 14,
   },
 });

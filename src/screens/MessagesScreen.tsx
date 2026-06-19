@@ -58,7 +58,7 @@ export function MessagesScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Txt role="display" weight={700} size={15} color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      <Txt role="display" weight={700} size={15} color={colors.tx} numberOfLines={1} style={{ flexShrink: 1 }}>
                         {c.otherName}
                       </Txt>
                       <Txt size={11} color={colors.txMut}>{ago(c.lastAt, lang === 'ar')}</Txt>

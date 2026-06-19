@@ -1,30 +1,15 @@
 import React from 'react';
 import { View, ViewProps, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, gradients } from '../theme/theme';
+import { colors } from '../theme/theme';
 
-/* .glass / .glass-strong.
-   RN has no backdrop-filter; on the near-black background a translucent fill
-   (plus a subtle top gradient for `strong`) reproduces the look. Callers pass
+/* Card surface. On the light "paper" theme these are solid white cards with a
+   hairline border; `strong` adds a soft elevation shadow. Callers pass
    borderRadius + padding via `style`. */
 export type GlassProps = ViewProps & { strong?: boolean };
 
 export function Glass({ strong, style, children, ...rest }: GlassProps) {
-  if (strong) {
-    return (
-      <View {...rest} style={[styles.strong, style]}>
-        <LinearGradient
-          colors={gradients.glassStrong}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        {children}
-      </View>
-    );
-  }
   return (
-    <View {...rest} style={[styles.glass, style]}>
+    <View {...rest} style={[strong ? styles.strong : styles.glass, style]}>
       {children}
     </View>
   );
@@ -37,9 +22,10 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   strong: {
-    backgroundColor: 'rgba(255,255,255,0.045)',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.line2,
-    overflow: 'hidden', // clip the gradient to the caller's borderRadius
-  },
+    borderColor: colors.line,
+    overflow: 'hidden',
+    boxShadow: '0px 10px 26px -18px rgba(33,58,55,0.30)',
+  } as any,
 });

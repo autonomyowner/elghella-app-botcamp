@@ -33,7 +33,7 @@ export function SalesScreen() {
           contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: 120 }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-            <Txt role="display" weight={800} size={28} color="#fff">
+            <Txt role="display" weight={800} size={28} color={colors.tx}>
               {t('tab_sales')}
             </Txt>
             <GradientButton onPress={() => nav.navigate('Sell')} radius={13} style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}>

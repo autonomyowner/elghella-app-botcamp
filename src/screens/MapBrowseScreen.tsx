@@ -50,7 +50,7 @@ export function MapBrowseScreen() {
   const SheetHeader = (
     <View style={{ paddingHorizontal: 18, paddingTop: 2, paddingBottom: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 }}>
-        <Txt role="display" weight={700} size={16} color="#fff" style={{ flexShrink: 1 }}>
+        <Txt role="display" weight={700} size={16} color={colors.tx} style={{ flexShrink: 1 }}>
           {items.length} {countWord} · {t('near')}
         </Txt>
         <Tappable style={styles.filterBtn}>

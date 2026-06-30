@@ -14,7 +14,7 @@ import { WilayaPicker } from '../components/WilayaPicker';
 import { useL } from '../i18n/LangProvider';
 import { colors } from '../theme/theme';
 import { SALE_CATS } from '../data/mock';
-import { wilayaByFr, LAUNCH_WILAYAS, isLaunchWilaya } from '../data/wilayas';
+import { wilayaByFr, DEFAULT_WILAYA } from '../data/wilayas';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { Id } from '../../convex/_generated/dataModel';
@@ -33,9 +33,7 @@ export function SellScreen() {
   const [phone, setPhone] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const me = useQuery(api.me.profile, {});
-  const [wilayaFr, setWilayaFr] = useState<string>(
-    me?.wilayaFr && isLaunchWilaya(me.wilayaFr) ? me.wilayaFr : LAUNCH_WILAYAS[0],
-  );
+  const [wilayaFr, setWilayaFr] = useState<string>(me?.wilayaFr ?? DEFAULT_WILAYA);
   const [busy, setBusy] = useState(false);
   const createSale = useMutation(api.sales.create);
   const generateUploadUrl = useMutation(api.sales.generateUploadUrl);

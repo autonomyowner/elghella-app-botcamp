@@ -11,7 +11,7 @@ import { Seg } from '../components/ui';
 import { useL } from '../i18n/LangProvider';
 import type { Lang } from '../i18n/strings';
 import { colors } from '../theme/theme';
-import { wilayaByFr, LAUNCH_WILAYAS } from '../data/wilayas';
+import { wilayaByFr, DEFAULT_WILAYA } from '../data/wilayas';
 
 export function AuthScreen() {
   const { signIn } = useAuthActions();
@@ -21,7 +21,7 @@ export function AuthScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [wilayaFr, setWilayaFr] = useState<string>(LAUNCH_WILAYAS[0]);
+  const [wilayaFr, setWilayaFr] = useState<string>(DEFAULT_WILAYA);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {

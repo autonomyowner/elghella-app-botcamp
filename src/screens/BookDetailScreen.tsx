@@ -14,7 +14,7 @@ import { GradientButton } from '../components/GradientButton';
 import { Tag, Rating, SectionHead } from '../components/ui';
 import { rentIcon } from '../components/cards';
 import { useL } from '../i18n/LangProvider';
-import { colors } from '../theme/theme';
+import { colors, gradients } from '../theme/theme';
 import { Alert } from 'react-native';
 import { fmtDZD, loc, type ColdRoom } from '../data/mock';
 import { useQuery, useMutation } from 'convex/react';
@@ -129,7 +129,7 @@ export function BookDetailScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 150 }}>
           {/* hero */}
           <View>
-            <Photo icon={icon} tone={isCold ? '#177a8a' : '#15705a'} h={250} r={0} />
+            <Photo icon={icon} tone={isCold ? '#6A938D' : '#5D8A84'} h={250} r={0} />
             <Glass strong style={[styles.backBtn, { top: insets.top + 8 }]}>
               <Tappable onPress={() => nav.goBack()} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="arrowL" size={20} color="#fff" />
@@ -176,7 +176,7 @@ export function BookDetailScreen() {
                   <Txt size={10.5} color={colors.txMut} style={{ marginTop: 8 }}>
                     {f.k}
                   </Txt>
-                  <Txt role="num" weight={700} size={13.5} color="#fff" style={{ marginTop: 2 }} numberOfLines={1}>
+                  <Txt role="num" weight={700} size={13.5} color={colors.tx} style={{ marginTop: 2 }} numberOfLines={1}>
                     {f.v}
                   </Txt>
                 </Glass>
@@ -185,21 +185,21 @@ export function BookDetailScreen() {
 
             {/* mini static map */}
             <View style={styles.miniMap}>
-              <LinearGradient colors={['#0a2317', '#051009']} style={StyleSheet.absoluteFill} />
+              <LinearGradient colors={['#D7E0DC', '#C3D2CC']} style={StyleSheet.absoluteFill} />
               <Svg width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice">
-                <Path d="M0,80 L120,60 200,90 300,55" stroke="#1d2f25" strokeWidth={8} fill="none" />
-                <Path d="M-10,30 C80,60 60,90 160,100 C240,108 230,60 320,80" stroke="#2d86a8" strokeWidth={4} fill="none" opacity={0.5} />
+                <Path d="M0,80 L120,60 200,90 300,55" stroke="#EEF3F0" strokeWidth={8} fill="none" />
+                <Path d="M-10,30 C80,60 60,90 160,100 C240,108 230,60 320,80" stroke="#5D8A84" strokeWidth={4} fill="none" opacity={0.55} />
                 {[
-                  [60, 40, '#114a30'],
-                  [180, 70, '#0e3a27'],
-                  [240, 35, '#125537'],
+                  [60, 40, '#C3D2CC'],
+                  [180, 70, '#B5C7C0'],
+                  [240, 35, '#AEC6BE'],
                 ].map((f, i) => (
-                  <Rect key={i} x={f[0] as number} y={f[1] as number} width={46} height={34} rx={4} fill={f[2] as string} stroke="#061c12" />
+                  <Rect key={i} x={f[0] as number} y={f[1] as number} width={46} height={34} rx={4} fill={f[2] as string} stroke="#A9C0B8" />
                 ))}
               </Svg>
               <View style={{ position: 'absolute', left: '50%', top: '52%' }}>
                 <View style={{ transform: [{ translateX: -16 }, { translateY: -28 }], flexDirection: 'row', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, overflow: 'hidden' }}>
-                  <LinearGradient colors={['#2DC078', '#54E59B', '#8BF0BE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                  <LinearGradient colors={gradients.acc} locations={gradients.accLocations} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
                   <Icon name={icon} size={15} color={colors.onAcc} />
                 </View>
               </View>
@@ -213,8 +213,8 @@ export function BookDetailScreen() {
                   <Tappable onPress={() => setVol((v) => Math.max(5, v - 5))}>
                     <Icon name="minusc" size={30} color={colors.lime} />
                   </Tappable>
-                  <Txt role="num" weight={800} size={22} color="#fff">
-                    {volClamped} <Txt size={13} color={colors.txMut}>m³</Txt>
+                  <Txt role="num" weight={800} size={22} color={colors.tx}>
+                    {volClamped}<Txt size={13} color={colors.txMut}>m³</Txt>
                   </Txt>
                   <Tappable onPress={() => setVol((v) => Math.min(capM3, v + 5))}>
                     <Icon name="plusc" size={30} color={colors.lime} />
@@ -243,7 +243,7 @@ export function BookDetailScreen() {
                   const inRange = n >= sel0 && n <= sel1;
                   const edge = n === sel0 || n === sel1;
                   const isToday = n === today && !inRange;
-                  const txtColor = !valid ? 'transparent' : edge ? colors.onAcc : inRange ? colors.lime : past ? colors.txMut : '#dfeee6';
+                  const txtColor = !valid ? 'transparent' : edge ? colors.onAcc : inRange ? colors.lime : past ? colors.txMut : colors.tx;
                   return (
                     <Tappable
                       key={'c' + i}
@@ -251,7 +251,7 @@ export function BookDetailScreen() {
                       style={[
                         styles.cell,
                         styles.dayCell,
-                        { backgroundColor: edge ? colors.lime : inRange ? 'rgba(67,224,140,0.12)' : 'transparent' },
+                        { backgroundColor: edge ? colors.lime : inRange ? 'rgba(78,121,117,0.12)' : 'transparent' },
                         isToday ? styles.todayCell : null,
                         past ? { opacity: 0.45 } : null,
                       ]}
@@ -276,7 +276,7 @@ export function BookDetailScreen() {
                 {days} {lang === 'ar' ? 'أيام' : 'jours'}
                 {isCold ? ` · ${volClamped} m³` : ''}
               </Txt>
-              <Txt role="num" weight={800} size={20} color="#fff">
+              <Txt role="num" weight={800} size={20} color={colors.tx}>
                 {fmtDZD(total)}
               </Txt>
             </View>
@@ -311,5 +311,5 @@ const styles = StyleSheet.create({
   miniMap: { height: 120, borderRadius: 18, overflow: 'hidden', marginBottom: 18, borderWidth: 1, borderColor: colors.line },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   dayCell: { borderRadius: 10 },
-  todayCell: { borderWidth: 1.5, borderColor: 'rgba(67,224,140,0.5)' },
+  todayCell: { borderWidth: 1.5, borderColor: 'rgba(78,121,117,0.5)' },
 });

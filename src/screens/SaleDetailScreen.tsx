@@ -142,7 +142,7 @@ export function SaleDetailScreen() {
           {/* content sheet */}
           <View style={{ marginTop: -24, backgroundColor: colors.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 20 }}>
             <Tag>{loc(item.cond, lang)}</Tag>
-            <Txt role="display" weight={800} size={23} lh={1.2} color="#fff" style={{ marginTop: 10, marginBottom: 8 }}>
+            <Txt role="display" weight={800} size={23} lh={1.2} color={colors.tx} style={{ marginTop: 10, marginBottom: 8 }}>
               {loc(item, lang)}
             </Txt>
             <Txt role="num" weight={800} size={26} color={colors.lime}>
@@ -157,7 +157,7 @@ export function SaleDetailScreen() {
                   <Txt size={10.5} color={colors.txMut} style={{ marginTop: 8 }}>
                     {f.label}
                   </Txt>
-                  <Txt weight={700} size={13} color="#fff" style={{ marginTop: 2 }} numberOfLines={1}>
+                  <Txt weight={700} size={13} color={colors.tx} style={{ marginTop: 2 }} numberOfLines={1}>
                     {f.value}
                   </Txt>
                 </Glass>
@@ -169,13 +169,13 @@ export function SaleDetailScreen() {
             <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 18, marginBottom: 18 }}>
               <View style={styles.sellerAvatar}>
                 <LinearGradient colors={gradients.deep} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-                <Txt role="display" weight={800} size={18} color="#eafff2">
+                <Txt role="display" weight={800} size={18} color={colors.onAcc}>
                   {item.seller[0]}
                 </Txt>
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  <Txt weight={700} size={15} color="#fff">
+                  <Txt weight={700} size={15} color={colors.tx}>
                     {item.seller}
                   </Txt>
                   <Tag ok style={{ paddingHorizontal: 7, paddingVertical: 2 }}>

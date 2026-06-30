@@ -7,19 +7,21 @@ import { Txt } from '../components/Txt';
 import { GradientButton } from '../components/GradientButton';
 import { Tappable } from '../components/Tappable';
 import { WilayaPicker } from '../components/WilayaPicker';
+import { Seg } from '../components/ui';
 import { useL } from '../i18n/LangProvider';
+import type { Lang } from '../i18n/strings';
 import { colors } from '../theme/theme';
-import { wilayaByFr } from '../data/wilayas';
+import { wilayaByFr, LAUNCH_WILAYAS } from '../data/wilayas';
 
 export function AuthScreen() {
   const { signIn } = useAuthActions();
-  const { lang } = useL();
+  const { lang, setLang } = useL();
   const insets = useSafeAreaInsets();
   const [flow, setFlow] = useState<'signIn' | 'signUp'>('signIn');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [wilayaFr, setWilayaFr] = useState<string>('Blida');
+  const [wilayaFr, setWilayaFr] = useState<string>(LAUNCH_WILAYAS[0]);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -63,6 +65,18 @@ export function AuthScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: 22, paddingBottom: 40 }}
         >
+          {/* language toggle — pick FR / AR before signing in */}
+          <View style={{ alignSelf: 'flex-end', width: 150, marginBottom: 22 }}>
+            <Seg
+              value={lang}
+              onChange={(v) => setLang(v as Lang)}
+              options={[
+                { id: 'fr', label: 'Français' },
+                { id: 'ar', label: 'عربية' },
+              ]}
+            />
+          </View>
+
           <Txt role="display" weight={800} size={32} color={colors.lime} style={{ marginBottom: 6 }}>
             Elghella
           </Txt>
@@ -157,7 +171,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.glass,
     borderWidth: 1,
     borderColor: colors.line,
-    color: '#fff',
+    color: colors.tx,
     fontSize: 15,
     marginBottom: 12,
   },

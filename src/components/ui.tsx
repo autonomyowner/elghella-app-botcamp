@@ -40,7 +40,7 @@ export function Tag({
 }) {
   const { dir } = useL();
   const d = gradDir(dir === 'rtl');
-  const txtColor = ok ? colors.onAcc : '#cdeede';
+  const txtColor = ok ? colors.onAcc : '#2E4B49';
   const content =
     typeof children === 'string' ? (
       <Txt weight={700} size={11} color={txtColor} ls={0.2}>
@@ -53,7 +53,7 @@ export function Tag({
     <View
       style={[
         styles.pill,
-        ok ? { overflow: 'hidden' } : { backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: colors.line },
+        ok ? { overflow: 'hidden' } : { backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.line },
         style,
       ]}
     >
@@ -84,7 +84,7 @@ export function SectionHead({
   const { t, dir } = useL();
   return (
     <View style={styles.sectionHead}>
-      <Txt role="display" weight={700} size={19} color="#fff" style={{ flexShrink: 1 }}>
+      <Txt role="display" weight={700} size={19} color={colors.tx} style={{ flexShrink: 1 }}>
         {title}
       </Txt>
       {onAction && (
@@ -110,7 +110,7 @@ export function SearchBar({ placeholder, onPress }: { placeholder: string; onPre
       <Txt size={14.5} color={colors.txDim} style={{ flex: 1 }} numberOfLines={1}>
         {placeholder}
       </Txt>
-      <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="sliders" size={17} color={colors.tx} />
       </View>
     </Tappable>
@@ -218,7 +218,7 @@ export function TopBar({
           <Icon name={dir === 'rtl' ? 'chevron' : 'arrowL'} size={20} color={colors.tx} />
         </Tappable>
       )}
-      <Txt role="display" weight={700} size={19} color="#fff" style={{ flex: 1 }}>
+      <Txt role="display" weight={700} size={19} color={colors.tx} style={{ flex: 1 }}>
         {title}
       </Txt>
       {right}

@@ -25,12 +25,12 @@ export function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   return (
     <View style={[styles.wrap, { paddingBottom: 8 + Math.max(insets.bottom, 10) }]} pointerEvents="box-none">
       <LinearGradient
-        colors={['transparent', 'rgba(4,16,11,0.85)']}
+        colors={['transparent', 'rgba(238,243,240,0.92)']}
         locations={[0, 0.55]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      <Glass strong style={[styles.bar, { boxShadow: '0px 12px 30px -10px rgba(0,0,0,0.6)' } as any]}>
+      <Glass strong style={[styles.bar, { boxShadow: '0px 16px 34px -12px rgba(33,58,55,0.32)' } as any]}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const tab = TABS.find((tb) => tb.name === route.name) ?? TABS[0];
@@ -40,7 +40,7 @@ export function GlassTabBar({ state, navigation }: BottomTabBarProps) {
           };
           return (
             <Tappable key={route.key} onPress={onPress} style={styles.tab}>
-              <View style={[styles.iconWrap, { backgroundColor: focused ? 'rgba(67,224,140,0.16)' : 'transparent' }]}>
+              <View style={[styles.iconWrap, { backgroundColor: focused ? 'rgba(78,121,117,0.14)' : 'transparent' }]}>
                 <Icon name={tab.icon} size={22} color={focused ? colors.lime : colors.txMut} stroke={focused ? 2.2 : 1.9} />
               </View>
               <Txt weight={focused ? 700 : 600} size={10} color={focused ? colors.lime : colors.txMut} align="center">

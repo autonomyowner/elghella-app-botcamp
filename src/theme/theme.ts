@@ -1,50 +1,56 @@
-/* Elghella design tokens — ported from the prototype's styles.css :root */
+/* Elghella design tokens — light teal "paper" theme (sampled plate redesign). */
 
 export const colors = {
   // base
-  bg: '#04100B',
-  bg2: '#07160F',
-  surface: '#0C1D15',
-  surface2: '#102619',
-  glass: 'rgba(255,255,255,0.045)',
-  glass2: 'rgba(255,255,255,0.07)',
-  line: 'rgba(141,222,180,0.12)',
-  line2: 'rgba(141,222,180,0.18)',
+  bg: '#EEF3F0', // phone screen / page surface (mist)
+  bg2: '#D7E0DC', // deeper mist
+  surface: '#FFFFFF', // cards
+  surface2: '#EEF3F0', // inset / track
+  glass: '#FFFFFF', // formerly translucent — now solid card
+  glass2: '#F4F8F6',
+  line: '#E4ECE8', // hairline border
+  line2: '#D7E0DC', // border strong
 
-  // brand greens (from the emerald gradient)
-  emerald900: '#062619',
-  emerald700: '#0C5538',
-  emerald500: '#15A567',
-  lime: '#43E08C',
-  limeSoft: '#6FE7A8',
-  glow: 'rgba(67,224,140,0.35)',
+  // brand teals (from the sampled plate / hero gradient)
+  emerald900: '#2E4B49',
+  emerald700: '#446D6B',
+  emerald500: '#5D8A84',
+  lime: '#4E7975', // PRIMARY ACCENT (teal)
+  limeSoft: '#5D8A84',
+  glow: 'rgba(33,58,55,0.18)', // shadow tint
 
   // text
-  tx: '#EAF5ED',
-  txDim: '#9FB7A9',
-  txMut: '#6C8377',
+  tx: '#213A37', // deep-teal ink
+  txDim: '#5F736F',
+  txMut: '#8A9C97',
 
   // misc
-  gold: '#FFD66B', // star rating
-  onAcc: '#06140C', // text/icon color sitting on the accent gradient
+  gold: '#E0A23B', // star rating
+  onAcc: '#FFFFFF', // text/icon color sitting on the accent gradient
   white: '#ffffff',
+
+  // destructive
+  danger: '#C8746E',
+  dangerLine: '#F0DADA',
 };
 
-// the single user-facing accent (the prototype's tweakable --acc, default lime)
+// the single user-facing accent (default teal)
 export const accent = colors.lime;
 
-export const radii = { lg: 28, md: 20, sm: 14 };
+export const radii = { lg: 24, md: 18, sm: 14 };
 
 /* gradient stop arrays for expo-linear-gradient.
    CSS angles are converted to start/end vectors at the call site. */
 export const gradients = {
-  // --grad: linear-gradient(135deg,#2DC078 0%,#54E59B 55%,#8BF0BE 100%)
-  acc: ['#2DC078', '#54E59B', '#8BF0BE'] as [string, string, string],
+  // accent pill/button gradient: Pine -> Mist
+  acc: ['#446D6B', '#5D8A84', '#6A938D'] as [string, string, string],
   accLocations: [0, 0.55, 1] as [number, number, number],
-  // --grad-deep: linear-gradient(160deg,#0E5538 0%,#06281B 100%)
-  deep: ['#0E5538', '#06281B'] as [string, string],
-  // .glass-strong background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03))
-  glassStrong: ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.03)'] as [string, string],
+  // hero deep teal (150deg, #2E4B49 -> #446D6B -> #5D8A84)
+  hero: ['#2E4B49', '#446D6B', '#5D8A84'] as [string, string, string],
+  // deep teal pair (used by hero sections / detail headers)
+  deep: ['#2E4B49', '#446D6B'] as [string, string],
+  // formerly glass-strong overlay — now a flat white card
+  glassStrong: ['#FFFFFF', '#FFFFFF'] as [string, string],
 };
 
 /* 135deg gradient direction (top-left -> bottom-right). Flip x for RTL. */

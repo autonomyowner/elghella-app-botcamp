@@ -3,12 +3,17 @@
     "name": "Elghella",
     "slug": "elghella-app",
     "owner": "autonomy.owner",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/favicon_io/android-chrome-512x512.png",
     "scheme": "elghella",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#04100B",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#EEF3F0",
+    "splash": {
+      "image": "./assets/favicon_io/android-chrome-512x512.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#EEF3F0"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.elghella.app"
@@ -17,8 +22,8 @@
       "package": "com.elghella.app",
       "adaptiveIcon": {
         "backgroundColor": "#04100B",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/favicon_io/android-chrome-512x512.png",
+        "monochromeImage": "./assets/favicon_io/android-chrome-512x512.png"
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
@@ -31,7 +36,8 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon_io/favicon-32x32.png",
+      "appleTouchIcon": "./assets/favicon_io/apple-touch-icon.png"
     },
     "plugins": [
       "expo-image",

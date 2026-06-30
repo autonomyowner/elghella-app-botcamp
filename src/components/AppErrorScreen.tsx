@@ -8,10 +8,10 @@ import { colors } from '../theme/theme';
 export function AppErrorScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
-      <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 10 }}>
+      <Text style={{ color: colors.tx, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 10 }}>
         Elghella
       </Text>
-      <Text style={{ color: '#9fb3a8', fontSize: 14, textAlign: 'center', lineHeight: 21 }}>
+      <Text style={{ color: colors.txDim, fontSize: 14, textAlign: 'center', lineHeight: 21 }}>
         Une erreur est survenue au démarrage. Vérifiez votre connexion internet et rouvrez l'application.
         {'\n'}
         حدث خطأ أثناء بدء التشغيل. تحقّق من اتصالك بالإنترنت وأعد فتح التطبيق.

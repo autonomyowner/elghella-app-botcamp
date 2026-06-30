@@ -14,7 +14,7 @@ import { WilayaPicker } from '../components/WilayaPicker';
 import { useL } from '../i18n/LangProvider';
 import { colors } from '../theme/theme';
 import { SALE_CATS } from '../data/mock';
-import { wilayaByFr } from '../data/wilayas';
+import { wilayaByFr, LAUNCH_WILAYAS, isLaunchWilaya } from '../data/wilayas';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { Id } from '../../convex/_generated/dataModel';
@@ -33,7 +33,9 @@ export function SellScreen() {
   const [phone, setPhone] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const me = useQuery(api.me.profile, {});
-  const [wilayaFr, setWilayaFr] = useState<string>(me?.wilayaFr ?? 'Blida');
+  const [wilayaFr, setWilayaFr] = useState<string>(
+    me?.wilayaFr && isLaunchWilaya(me.wilayaFr) ? me.wilayaFr : LAUNCH_WILAYAS[0],
+  );
   const [busy, setBusy] = useState(false);
   const createSale = useMutation(api.sales.create);
   const generateUploadUrl = useMutation(api.sales.generateUploadUrl);
@@ -256,9 +258,9 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(4,16,11,0.7)',
+    backgroundColor: 'rgba(33,58,55,0.7)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  input: { paddingHorizontal: 15, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line, color: '#fff', fontSize: 14.5 },
+  input: { paddingHorizontal: 15, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.line, color: colors.tx, fontSize: 14.5 },
 });

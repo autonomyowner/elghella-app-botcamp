@@ -63,7 +63,7 @@ export function ChatScreen() {
                 style={[styles.bubbleWrap, { alignItems: m.fromMe ? 'flex-end' : 'flex-start' }]}
               >
                 <View style={[styles.bubble, m.fromMe ? styles.mine : styles.theirs]}>
-                  <Txt size={14.5} color={m.fromMe ? colors.onAcc : '#eaf5ee'}>
+                  <Txt size={14.5} color={m.fromMe ? colors.onAcc : colors.tx}>
                     {m.text}
                   </Txt>
                 </View>
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 10,
     fontSize: 15,
-    color: '#fff',
+    color: colors.tx,
   },
   sendBtn: {
     width: 44,

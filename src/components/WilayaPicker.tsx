@@ -3,11 +3,13 @@ import { ScrollView } from 'react-native';
 import { Tappable } from './Tappable';
 import { Txt } from './Txt';
 import { useL } from '../i18n/LangProvider';
-import { WILAYAS } from '../data/wilayas';
+import { WILAYAS, isLaunchWilaya } from '../data/wilayas';
 import { colors } from '../theme/theme';
 
 /* Horizontal chip picker over the known wilayas. Selected value is the FR key
-   (the canonical id); callers resolve {fr,ar,coord} via wilayaByFr. */
+   (the canonical id); callers resolve {fr,ar,coord} via wilayaByFr.
+   First-stage launch zones are enabled and shown first; the remaining wilayas
+   are greyed out and not selectable (coming soon). */
 export function WilayaPicker({
   value,
   onChange,
@@ -16,6 +18,10 @@ export function WilayaPicker({
   onChange: (fr: string) => void;
 }) {
   const { lang } = useL();
+  // launch zones first, then the rest (greyed out)
+  const ordered = [...WILAYAS].sort(
+    (a, b) => Number(isLaunchWilaya(b.fr)) - Number(isLaunchWilaya(a.fr)),
+  );
   return (
     <ScrollView
       horizontal
@@ -23,12 +29,13 @@ export function WilayaPicker({
       style={{ marginBottom: 12 }}
       contentContainerStyle={{ gap: 8 }}
     >
-      {WILAYAS.map((w) => {
+      {ordered.map((w) => {
+        const enabled = isLaunchWilaya(w.fr);
         const active = w.fr === value;
         return (
           <Tappable
             key={w.fr}
-            onPress={() => onChange(w.fr)}
+            onPress={() => enabled && onChange(w.fr)}
             style={{
               paddingHorizontal: 14,
               paddingVertical: 9,
@@ -36,9 +43,14 @@ export function WilayaPicker({
               backgroundColor: active ? colors.lime : colors.glass,
               borderWidth: 1,
               borderColor: colors.line,
+              opacity: enabled ? 1 : 0.4,
             }}
           >
-            <Txt size={13} weight={600} color={active ? colors.onAcc : '#fff'}>
+            <Txt
+              size={13}
+              weight={600}
+              color={active ? colors.onAcc : enabled ? colors.tx : colors.txMut}
+            >
               {lang === 'ar' ? w.ar : w.fr}
             </Txt>
           </Tappable>

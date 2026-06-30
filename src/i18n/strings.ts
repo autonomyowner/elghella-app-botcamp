@@ -41,6 +41,7 @@ export const I18N = {
   list_view: { fr: 'Liste', ar: 'قائمة' },
   available: { fr: 'Disponible', ar: 'متوفّر' },
   per_day: { fr: '/ jour', ar: '/ يوم' },
+  per_hour: { fr: '/ heure', ar: '/ ساعة' },
   near: { fr: 'autour de vous', ar: 'حولك' },
   filters: { fr: 'Filtres', ar: 'تصفية' },
   book_now: { fr: 'Réserver', ar: 'احجز الآن' },

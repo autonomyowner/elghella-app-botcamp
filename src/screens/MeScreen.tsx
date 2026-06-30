@@ -74,7 +74,7 @@ export function MeScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <DirectionView style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: 120 }}>
-          <Txt role="display" weight={800} size={28} color="#fff" style={{ marginBottom: 18 }}>
+          <Txt role="display" weight={800} size={28} color={colors.tx} style={{ marginBottom: 18 }}>
             {t('tab_me')}
           </Txt>
 
@@ -87,7 +87,7 @@ export function MeScreen() {
               </Txt>
             </View>
             <View style={{ flex: 1 }}>
-              <Txt role="display" weight={700} size={18} color="#fff">
+              <Txt role="display" weight={700} size={18} color={colors.tx}>
                 {displayName}
               </Txt>
               {!!wilaya && (
@@ -129,7 +129,7 @@ export function MeScreen() {
           <Tappable onPress={() => nav.navigate('Messages')}>
             <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, borderRadius: 16, marginBottom: 14 }}>
               <Icon name="chat" size={20} color={colors.lime} />
-              <Txt weight={600} size={14.5} color="#fff" style={{ flex: 1 }}>
+              <Txt weight={600} size={14.5} color={colors.tx} style={{ flex: 1 }}>
                 {lang === 'ar' ? 'الرسائل' : 'Messages'}
               </Txt>
               <Icon name="chevron" size={18} color={colors.txMut} />
@@ -139,7 +139,7 @@ export function MeScreen() {
           {/* language toggle (live, no restart) */}
           <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, marginBottom: 14 }}>
             <Icon name="spark" size={20} color={colors.lime} />
-            <Txt weight={600} size={14.5} color="#fff" style={{ flex: 1 }}>
+            <Txt weight={600} size={14.5} color={colors.tx} style={{ flex: 1 }}>
               {lang === 'ar' ? 'اللغة' : 'Langue'}
             </Txt>
             <View style={{ width: 128 }}>
@@ -156,7 +156,7 @@ export function MeScreen() {
 
           {/* my listings */}
           <View style={{ marginBottom: 14 }}>
-            <Txt weight={700} size={14} color="#fff" style={{ marginBottom: 8, marginHorizontal: 2 }}>
+            <Txt weight={700} size={14} color={colors.tx} style={{ marginBottom: 8, marginHorizontal: 2 }}>
               {lang === 'ar' ? 'إعلاناتي' : 'Mes annonces'}
             </Txt>
             {listings.length === 0 ? (
@@ -178,7 +178,7 @@ export function MeScreen() {
                 {listings.map((s, i) => (
                   <View key={s._id} style={[styles.dataRow, i < listings.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
                     <Icon name="box" size={18} color={colors.lime} />
-                    <Txt weight={600} size={13.5} color="#fff" style={{ flex: 1 }} numberOfLines={1}>
+                    <Txt weight={600} size={13.5} color={colors.tx} style={{ flex: 1 }} numberOfLines={1}>
                       {loc(s, lang)}
                     </Txt>
                     <Txt role="num" weight={700} size={13} color={colors.lime}>
@@ -192,7 +192,7 @@ export function MeScreen() {
 
           {/* my bookings */}
           <View style={{ marginBottom: 14 }}>
-            <Txt weight={700} size={14} color="#fff" style={{ marginBottom: 8, marginHorizontal: 2 }}>
+            <Txt weight={700} size={14} color={colors.tx} style={{ marginBottom: 8, marginHorizontal: 2 }}>
               {lang === 'ar' ? 'حجوزاتي' : 'Mes réservations'}
             </Txt>
             {bookings.length === 0 ? (
@@ -215,7 +215,7 @@ export function MeScreen() {
                   <View key={b._id} style={[styles.dataRow, i < bookings.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
                     <Icon name="calendar" size={18} color={colors.lime} />
                     <View style={{ flex: 1 }}>
-                      <Txt weight={600} size={13.5} color="#fff" numberOfLines={1}>
+                      <Txt weight={600} size={13.5} color={colors.tx} numberOfLines={1}>
                         {loc(b.itemTitle, lang)}
                       </Txt>
                       <Txt role="num" size={11.5} color={colors.txMut}>
@@ -233,7 +233,7 @@ export function MeScreen() {
             {menu.map((m, i) => (
               <Tappable key={i} onPress={m[2]} style={[styles.menuRow, i < menu.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
                 <Icon name={m[0]} size={20} color={colors.lime} />
-                <Txt weight={600} size={14.5} color="#fff" style={{ flex: 1 }}>
+                <Txt weight={600} size={14.5} color={colors.tx} style={{ flex: 1 }}>
                   {m[1]}
                 </Txt>
                 <Icon name={dir === 'rtl' ? 'chevL' : 'chevron'} size={17} color={colors.txMut} />
@@ -243,9 +243,9 @@ export function MeScreen() {
 
           {/* sign out */}
           <Tappable onPress={signOut} style={{ marginTop: 14 }}>
-            <Glass style={[styles.menuRow, { borderRadius: 16 }]}>
-              <Icon name="arrowL" size={20} color="#ff8585" />
-              <Txt weight={600} size={14.5} color="#ff8585" style={{ flex: 1 }}>
+            <Glass style={[styles.menuRow, { borderRadius: 16, borderColor: colors.dangerLine }]}>
+              <Icon name="arrowL" size={20} color={colors.danger} />
+              <Txt weight={600} size={14.5} color={colors.danger} style={{ flex: 1 }}>
                 {lang === 'ar' ? 'تسجيل الخروج' : 'Déconnexion'}
               </Txt>
             </Glass>

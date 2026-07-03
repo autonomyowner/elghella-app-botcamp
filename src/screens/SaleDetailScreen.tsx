@@ -70,8 +70,8 @@ export function SaleDetailScreen() {
   const onBlock = () => {
     if (!item.ownerId) return;
     Alert.alert(
-      lang === 'ar' ? 'حظر البائع' : 'Bloquer le vendeur',
-      lang === 'ar' ? 'لن ترى إعلانات هذا البائع بعد الآن.' : 'Vous ne verrez plus les annonces de ce vendeur.',
+      lang === 'ar' ? 'حظر المكري' : 'Bloquer le loueur',
+      lang === 'ar' ? 'لن ترى إعلانات هذا المكري بعد الآن.' : 'Vous ne verrez plus les annonces de ce loueur.',
       [
         { text: lang === 'ar' ? 'إلغاء' : 'Annuler', style: 'cancel' },
         {
@@ -196,7 +196,7 @@ export function SaleDetailScreen() {
               <Tappable onPress={onBlock} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 4, marginBottom: 10 }}>
                 <Icon name="x" size={14} color={colors.txMut} />
                 <Txt weight={600} size={12.5} color={colors.txMut}>
-                  {lang === 'ar' ? 'حظر هذا البائع' : 'Bloquer ce vendeur'}
+                  {lang === 'ar' ? 'حظر هذا المكري' : 'Bloquer ce loueur'}
                 </Txt>
               </Tappable>
             )}

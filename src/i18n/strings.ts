@@ -17,7 +17,7 @@ export const I18N = {
   hi: { fr: 'Bonjour', ar: 'مرحبا' },
   search_home: { fr: 'Rechercher matériel, location…', ar: 'ابحث عن معدات، كراء…' },
   pillars: { fr: 'Nos services', ar: 'خدماتنا' },
-  p_sales: { fr: 'Vente de matériel', ar: 'بيع المعدات' },
+  p_sales: { fr: 'Location de matériel', ar: 'كراء المعدات' },
   p_sales_d: { fr: 'Irrigation · pompes · serres', ar: 'ري · مضخات · بيوت بلاستيكية' },
   p_rent: { fr: 'Location de machines', ar: 'كراء الآلات' },
   p_rent_d: { fr: 'Tracteurs · moissonneuses', ar: 'جرارات · حاصدات' },
@@ -29,11 +29,11 @@ export const I18N = {
   // sales
   categories: { fr: 'Catégories', ar: 'الفئات' },
   all: { fr: 'Tout', ar: 'الكل' },
-  sell_cta: { fr: 'Vendre', ar: 'بيع' },
+  sell_cta: { fr: 'Louer', ar: 'اكرِ' },
   post_listing: { fr: 'Publier une annonce', ar: 'انشر إعلان' },
   condition: { fr: 'État', ar: 'الحالة' },
   details: { fr: 'Détails', ar: 'التفاصيل' },
-  contact_seller: { fr: 'Contacter le vendeur', ar: 'تواصل مع البائع' },
+  contact_seller: { fr: 'Contacter le loueur', ar: 'تواصل مع المكري' },
   message: { fr: 'Message', ar: 'رسالة' },
   call: { fr: 'Appeler', ar: 'اتصال' },
   // rental / cold map

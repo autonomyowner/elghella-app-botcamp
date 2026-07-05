@@ -99,7 +99,7 @@ export function SectionHead({
   );
 }
 
-/* ── SearchBar (tappable glass bar; opens search/sales) ─────────── */
+/* ── SearchBar (tappable glass bar; opens search) ─────────── */
 export function SearchBar({ placeholder, onPress }: { placeholder: string; onPress?: () => void }) {
   return (
     <Tappable

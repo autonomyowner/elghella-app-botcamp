@@ -20,24 +20,6 @@ export default defineSchema({
     verified: v.optional(v.boolean()),
   }).index('email', ['email']),
 
-  sales: defineTable({
-    cat: v.string(),
-    fr: v.string(),
-    ar: v.string(),
-    price: v.number(),
-    cond: loc,
-    wilaya: loc,
-    tone: v.string(),
-    seller: v.string(),
-    rating: v.number(),
-    ownerId: v.optional(v.id('users')), // undefined for seeded rows
-    photoIds: v.optional(v.array(v.id('_storage'))),
-    phone: v.optional(v.string()),
-    createdAt: v.number(),
-  })
-    .index('by_cat', ['cat'])
-    .index('by_owner', ['ownerId']),
-
   machines: defineTable({
     fr: v.string(),
     ar: v.string(),
@@ -59,29 +41,9 @@ export default defineSchema({
     .index('by_kind', ['kind.fr'])
     .index('by_owner', ['ownerId']),
 
-  coldrooms: defineTable({
-    fr: v.string(),
-    ar: v.string(),
-    x: v.number(),
-    y: v.number(),
-    m3: v.number(),
-    temp: v.string(),
-    price: v.number(),
-    unit: loc,
-    wilaya: loc,
-    dist: v.number(),
-    owner: v.string(),
-    rating: v.number(),
-    reviews: v.number(),
-    avail: v.boolean(),
-    ownerId: v.optional(v.id('users')), // undefined for seeded rows
-    phone: v.optional(v.string()),
-    createdAt: v.optional(v.number()),
-  }).index('by_owner', ['ownerId']),
-
   bookings: defineTable({
     itemId: v.string(),
-    itemType: v.union(v.literal('machine'), v.literal('coldroom')),
+    itemType: v.literal('machine'),
     itemTitle: loc,
     userId: v.id('users'),
     startDate: v.string(),
@@ -116,7 +78,7 @@ export default defineSchema({
   // UGC moderation: reports of objectionable listings or users (Play policy).
   reports: defineTable({
     reporterId: v.id('users'),
-    targetType: v.union(v.literal('sale'), v.literal('user')),
+    targetType: v.literal('user'),
     targetId: v.string(),
     reason: v.string(),
     createdAt: v.number(),

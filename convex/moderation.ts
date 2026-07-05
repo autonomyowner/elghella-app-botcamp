@@ -5,7 +5,7 @@ import { getAuthUserId } from '@convex-dev/auth/server';
 // Report objectionable content or a user. Required by the Google Play UGC policy.
 export const reportContent = mutation({
   args: {
-    targetType: v.union(v.literal('sale'), v.literal('user')),
+    targetType: v.literal('user'),
     targetId: v.string(),
     reason: v.string(),
   },

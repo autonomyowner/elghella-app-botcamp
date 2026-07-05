@@ -33,20 +33,6 @@ test('a user can list a machine for rent and it appears in list', async () => {
   expect(mine?.avail).toBe(true);
 });
 
-test('a user can list a cold-room and price must be positive', async () => {
-  const t = convexTest(schema, modules);
-  const uid = await t.run((ctx) => ctx.db.insert('users', { name: 'Sara', verified: true }));
-  const asUid = t.withIdentity({ subject: uid });
-
-  await expect(
-    asUid.mutation(api.coldrooms.create, { title: 'X', m3: 80, temp: '0-4', price: 0, wilaya: FR_AR }),
-  ).rejects.toThrow();
-
-  await asUid.mutation(api.coldrooms.create, { title: 'Chambre 80 m³', m3: 80, temp: '0 – 4 °C', price: 1800, wilaya: FR_AR });
-  const rows = await asUid.query(api.coldrooms.list, {});
-  expect(rows.find((c) => c.fr === 'Chambre 80 m³')?.m3).toBe(80);
-});
-
 test('chat: open conversation, send messages, inbox reflects last message', async () => {
   const t = convexTest(schema, modules);
   const a = await t.run((ctx) => ctx.db.insert('users', { name: 'Ali', verified: true }));

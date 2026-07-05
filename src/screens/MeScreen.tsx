@@ -14,7 +14,7 @@ import { colors, gradients } from '../theme/theme';
 import type { Lang } from '../i18n/strings';
 import { fmtDZD, loc } from '../data/mock';
 import { PRIVACY_URL, TERMS_URL } from '../config';
-import { useQuery, useMutation } from 'convex/react';
+import { useQuery, useMutation, useConvexAuth } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
 
@@ -23,10 +23,10 @@ export function MeScreen() {
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
   const { signOut } = useAuthActions();
+  const { isAuthenticated } = useConvexAuth();
   const deleteAccount = useMutation(api.me.deleteAccount);
 
   const profile = useQuery(api.me.profile, {});
-  const listings = useQuery(api.me.myListings, {}) ?? [];
   const bookings = useQuery(api.me.myBookings, {}) ?? [];
 
   const displayName = profile?.name?.trim() || (lang === 'ar' ? 'مستخدم' : 'Utilisateur');
@@ -65,7 +65,6 @@ export function MeScreen() {
   };
 
   const stats: [string, string][] = [
-    [String(listings.length), lang === 'ar' ? 'إعلان' : 'annonces'],
     [String(bookings.length), lang === 'ar' ? 'حجز' : 'réservations'],
     [profile?.verified ? '✓' : '—', lang === 'ar' ? 'موثّق' : 'vérifié'],
   ];
@@ -79,7 +78,9 @@ export function MeScreen() {
           </Txt>
 
           {/* profile card */}
-          <Glass strong style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 22, marginBottom: 14 }}>
+          {isAuthenticated ? (
+            <>
+              <Glass strong style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 22, marginBottom: 14 }}>
             <View style={styles.avatar}>
               <LinearGradient colors={gradients.acc} locations={gradients.accLocations} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               <Txt role="display" weight={800} size={24} color={colors.onAcc}>
@@ -133,8 +134,26 @@ export function MeScreen() {
                 {lang === 'ar' ? 'الرسائل' : 'Messages'}
               </Txt>
               <Icon name="chevron" size={18} color={colors.txMut} />
-            </Glass>
-          </Tappable>
+              </Glass>
+            </Tappable>
+            </>
+          ) : (
+            <Tappable onPress={() => nav.navigate('Auth')}>
+              <Glass strong style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 22, marginBottom: 14 }}>
+                <View style={[styles.avatar, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+                  <Icon name="user" size={24} color={colors.lime} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Txt role="display" weight={700} size={18} color={colors.tx}>
+                    {lang === 'ar' ? 'تسجيل الدخول' : 'Se connecter'}
+                  </Txt>
+                  <Txt size={12.5} color={colors.txDim} style={{ marginTop: 3 }}>
+                    {lang === 'ar' ? 'أنشئ حساباً للنشر أو تتبع إعلاناتك.' : 'Créez un compte pour publier ou suivre vos annonces.'}
+                  </Txt>
+                </View>
+              </Glass>
+            </Tappable>
+          )}
 
           {/* language toggle (live, no restart) */}
           <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, marginBottom: 14 }}>
@@ -154,42 +173,8 @@ export function MeScreen() {
             </View>
           </Glass>
 
-          {/* my listings */}
-          <View style={{ marginBottom: 14 }}>
-            <Txt weight={700} size={14} color={colors.tx} style={{ marginBottom: 8, marginHorizontal: 2 }}>
-              {lang === 'ar' ? 'إعلاناتي' : 'Mes annonces'}
-            </Txt>
-            {listings.length === 0 ? (
-              <Tappable onPress={() => nav.navigate('Sell')}>
-                <Glass style={{ borderRadius: 16, paddingVertical: 18, alignItems: 'center', gap: 6 }}>
-                  <Txt size={12.5} color={colors.txMut}>
-                    {lang === 'ar' ? 'لا توجد إعلانات بعد' : 'Aucune annonce pour le moment'}
-                  </Txt>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    <Icon name="plus" size={15} color={colors.lime} />
-                    <Txt weight={700} size={13} color={colors.lime}>
-                      {lang === 'ar' ? 'انشر إعلان' : 'Publier une annonce'}
-                    </Txt>
-                  </View>
-                </Glass>
-              </Tappable>
-            ) : (
-              <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
-                {listings.map((s, i) => (
-                  <View key={s._id} style={[styles.dataRow, i < listings.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
-                    <Icon name="box" size={18} color={colors.lime} />
-                    <Txt weight={600} size={13.5} color={colors.tx} style={{ flex: 1 }} numberOfLines={1}>
-                      {loc(s, lang)}
-                    </Txt>
-                    <Txt role="num" weight={700} size={13} color={colors.lime}>
-                      {fmtDZD(s.price)}
-                    </Txt>
-                  </View>
-                ))}
-              </Glass>
-            )}
-          </View>
-
+          {isAuthenticated && (
+            <>
           {/* my bookings */}
           <View style={{ marginBottom: 14 }}>
             <Txt weight={700} size={14} color={colors.tx} style={{ marginBottom: 8, marginHorizontal: 2 }}>
@@ -227,9 +212,30 @@ export function MeScreen() {
               </Glass>
             )}
           </View>
+              {/* sign out */}
+              <Tappable onPress={signOut} style={{ marginTop: 14 }}>
+                <Glass style={[styles.menuRow, { borderRadius: 16, borderColor: colors.dangerLine }]}>
+                  <Icon name="arrowL" size={20} color={colors.danger} />
+                  <Txt weight={600} size={14.5} color={colors.danger} style={{ flex: 1 }}>
+                    {lang === 'ar' ? 'تسجيل الخروج' : 'Déconnexion'}
+                  </Txt>
+                </Glass>
+              </Tappable>
+
+              {/* delete account (Play policy: in-app account deletion) */}
+              <Tappable onPress={onDeleteAccount} style={{ marginTop: 10 }}>
+                <View style={[styles.menuRow, { borderRadius: 16, justifyContent: 'center', gap: 8 }]}>
+                  <Icon name="trash" size={17} color={colors.txMut} />
+                  <Txt weight={600} size={13} color={colors.txMut}>
+                    {lang === 'ar' ? 'حذف الحساب' : 'Supprimer le compte'}
+                  </Txt>
+                </View>
+              </Tappable>
+            </>
+          )}
 
           {/* menu — legal */}
-          <Glass style={{ borderRadius: 18, overflow: 'hidden' }}>
+          <Glass style={{ borderRadius: 18, overflow: 'hidden', marginTop: isAuthenticated ? 0 : 14 }}>
             {menu.map((m, i) => (
               <Tappable key={i} onPress={m[2]} style={[styles.menuRow, i < menu.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.line } : null]}>
                 <Icon name={m[0]} size={20} color={colors.lime} />
@@ -241,25 +247,6 @@ export function MeScreen() {
             ))}
           </Glass>
 
-          {/* sign out */}
-          <Tappable onPress={signOut} style={{ marginTop: 14 }}>
-            <Glass style={[styles.menuRow, { borderRadius: 16, borderColor: colors.dangerLine }]}>
-              <Icon name="arrowL" size={20} color={colors.danger} />
-              <Txt weight={600} size={14.5} color={colors.danger} style={{ flex: 1 }}>
-                {lang === 'ar' ? 'تسجيل الخروج' : 'Déconnexion'}
-              </Txt>
-            </Glass>
-          </Tappable>
-
-          {/* delete account (Play policy: in-app account deletion) */}
-          <Tappable onPress={onDeleteAccount} style={{ marginTop: 10 }}>
-            <View style={[styles.menuRow, { borderRadius: 16, justifyContent: 'center', gap: 8 }]}>
-              <Icon name="trash" size={17} color={colors.txMut} />
-              <Txt weight={600} size={13} color={colors.txMut}>
-                {lang === 'ar' ? 'حذف الحساب' : 'Supprimer le compte'}
-              </Txt>
-            </View>
-          </Tappable>
         </ScrollView>
       </DirectionView>
     </View>

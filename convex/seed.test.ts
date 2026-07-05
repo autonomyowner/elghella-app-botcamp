@@ -9,9 +9,9 @@ const modules = import.meta.glob('./**/*.ts');
 test('seed inserts all rows once and is idempotent', async () => {
   const t = convexTest(schema, modules);
   await t.mutation(api.seed.run, {});
-  const sales1 = await t.query(api.sales.list, {});
-  expect(sales1.length).toBe(8);
+  const m1 = await t.query(api.machines.list, { kind: 'all' });
+  expect(m1.length).toBeGreaterThan(0);
   await t.mutation(api.seed.run, {}); // second run must not duplicate
-  const sales2 = await t.query(api.sales.list, {});
-  expect(sales2.length).toBe(8);
+  const m2 = await t.query(api.machines.list, { kind: 'all' });
+  expect(m2.length).toBe(m1.length);
 });

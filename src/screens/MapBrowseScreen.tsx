@@ -6,7 +6,7 @@ import { DirectionView } from '../components/DirectionView';
 import { Txt } from '../components/Txt';
 import { Icon } from '../components/Icon';
 import { Tappable } from '../components/Tappable';
-import { Seg, Chips } from '../components/ui';
+import { Chips } from '../components/ui';
 import { RentRow, rentIcon } from '../components/cards';
 import { MapImpl } from '../map';
 import { useL } from '../i18n/LangProvider';
@@ -21,31 +21,26 @@ export function MapBrowseScreen() {
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
 
-  const [type, setType] = useState<'rent' | 'cold'>('rent');
-  const isCold = type === 'cold';
-
   const [view, setView] = useState<'map' | 'list'>('list');
   const [kind, setKind] = useState<string>('all');
   const [sel, setSel] = useState<string | null>(null);
   const sheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => [178, '46%', '90%'], []);
 
-  // machines.list filters by kind server-side; the inactive query is skipped.
-  const machineRows = useQuery(api.machines.list, isCold ? 'skip' : { kind });
-  const coldRows = useQuery(api.coldrooms.list, isCold ? {} : 'skip');
-  const items: RentItem[] = ((isCold ? coldRows : machineRows) ?? []).map((r) => ({
+  const machineRows = useQuery(api.machines.list, { kind });
+  const items: RentItem[] = (machineRows ?? []).map((r) => ({
     ...r,
     id: r._id,
   }));
 
-  const openItem = (item: RentItem) => nav.navigate('BookDetail', { id: item.id, kind: type });
+  const openItem = (item: RentItem) => nav.navigate('BookDetail', { id: item.id });
 
   const onMarker = (id: string) => {
     setSel(id);
     if (sheetRef.current) sheetRef.current.snapToIndex(1);
   };
 
-  const countWord = isCold ? (lang === 'ar' ? 'غرفة' : 'chambres') : lang === 'ar' ? 'آلة' : 'machines';
+  const countWord = lang === 'ar' ? 'آلة' : 'machines';
 
   const SheetHeader = (
     <View style={{ paddingHorizontal: 18, paddingTop: 2, paddingBottom: 10 }}>
@@ -60,11 +55,9 @@ export function MapBrowseScreen() {
           </Txt>
         </Tappable>
       </View>
-      {!isCold && (
-        <View style={{ marginHorizontal: -2 }}>
-          <Chips items={MACHINE_KINDS} value={kind} onChange={setKind} />
-        </View>
-      )}
+      <View style={{ marginHorizontal: -2 }}>
+        <Chips items={MACHINE_KINDS} value={kind} onChange={setKind} />
+      </View>
     </View>
   );
 
@@ -75,14 +68,9 @@ export function MapBrowseScreen() {
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <Seg
-                value={type}
-                onChange={setType}
-                options={[
-                  { id: 'rent', label: t('seg_machines'), icon: 'tractor' },
-                  { id: 'cold', label: t('tab_cold'), icon: 'snow' },
-                ]}
-              />
+              <Txt role="display" weight={700} size={18} color={colors.tx}>
+                {t('seg_machines')}
+              </Txt>
             </View>
             <Tappable
               onPress={() => setView((v) => (v === 'map' ? 'list' : 'map'))}
@@ -98,7 +86,7 @@ export function MapBrowseScreen() {
 
         {view === 'map' ? (
           <>
-            <MapImpl items={items} selected={sel} onSelect={onMarker} kindIcon={(m) => rentIcon(m, type)} />
+            <MapImpl items={items} selected={sel} onSelect={onMarker} kindIcon={(m) => rentIcon(m)} />
             <BottomSheet
               ref={sheetRef}
               index={0}
@@ -109,7 +97,7 @@ export function MapBrowseScreen() {
               {SheetHeader}
               <BottomSheetScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140 }}>
                 {items.map((m) => (
-                  <RentRow key={m.id} item={m} type={type} selected={sel === m.id} onOpen={openItem} />
+                  <RentRow key={m.id} item={m} selected={sel === m.id} onOpen={openItem} />
                 ))}
               </BottomSheetScrollView>
             </BottomSheet>
@@ -119,21 +107,19 @@ export function MapBrowseScreen() {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingTop: insets.top + 64, paddingHorizontal: 16, paddingBottom: 120 }}
           >
-            {!isCold && (
-              <View style={{ marginBottom: 12 }}>
-                <Chips items={MACHINE_KINDS} value={kind} onChange={setKind} />
-              </View>
-            )}
+            <View style={{ marginBottom: 12 }}>
+              <Chips items={MACHINE_KINDS} value={kind} onChange={setKind} />
+            </View>
             <Txt size={12.5} color={colors.txMut} style={{ paddingHorizontal: 4, paddingBottom: 12 }}>
               {items.length} {t('results')}
             </Txt>
             {items.map((m) => (
-              <RentRow key={m.id} item={m} type={type} onOpen={openItem} />
+              <RentRow key={m.id} item={m} onOpen={openItem} />
             ))}
           </ScrollView>
         )}
 
-        {/* List your own machine / cold-room for rent */}
+        {/* List your own machine for rent */}
         <Tappable onPress={() => nav.navigate('RentList')} style={styles.fab}>
           <Icon name="plus" size={20} color={colors.onAcc} />
           <Txt role="display" weight={700} size={13.5} color={colors.onAcc}>

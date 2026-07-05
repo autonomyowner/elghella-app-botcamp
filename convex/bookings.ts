@@ -7,7 +7,7 @@ const loc = v.object({ fr: v.string(), ar: v.string() });
 export const create = mutation({
   args: {
     itemId: v.string(),
-    itemType: v.union(v.literal('machine'), v.literal('coldroom')),
+    itemType: v.literal('machine'),
     itemTitle: loc,
     startDate: v.string(),
     endDate: v.string(),

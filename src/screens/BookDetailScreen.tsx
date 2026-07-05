@@ -16,7 +16,7 @@ import { rentIcon } from '../components/cards';
 import { useL } from '../i18n/LangProvider';
 import { colors, gradients } from '../theme/theme';
 import { Alert } from 'react-native';
-import { fmtDZD, loc, type ColdRoom } from '../data/mock';
+import { fmtDZD, loc } from '../data/mock';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import type { Doc } from '../../convex/_generated/dataModel';
@@ -32,16 +32,13 @@ export function BookDetailScreen() {
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
   const route = useRoute<RouteProp<RootStackParamList, 'BookDetail'>>();
-  const { kind } = route.params;
-  const isCold = kind === 'cold';
   const raw = useQuery(api.items.get, {
-    table: isCold ? 'coldrooms' : 'machines',
+    table: 'machines',
     id: route.params.id,
-  }) as Doc<'machines'> | Doc<'coldrooms'> | null | undefined;
+  }) as Doc<'machines'> | null | undefined;
 
   const today = 14;
   const [range, setRange] = useState({ start: 16, end: 18 });
-  const [vol, setVol] = useState(isCold ? 50 : 1);
   const [booking, setBooking] = useState(false);
   const createBooking = useMutation(api.bookings.create);
   const openConversation = useMutation(api.chat.openConversation);
@@ -62,16 +59,14 @@ export function BookDetailScreen() {
     return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   }
 
-  // Add `id` so the row matches the Machine/ColdRoom shape the UI expects.
+  // Add `id` so the row matches the shape the UI expects.
   const item = { ...raw, id: raw._id };
-  const icon = rentIcon(item, kind);
-  const capM3 = isCold ? (item as ColdRoom).m3 : 0;
-  const volClamped = isCold ? Math.min(vol, capM3) : vol;
+  const icon = rentIcon(item);
 
   const sel0 = range.start;
   const sel1 = range.end;
   const days = sel1 - sel0 + 1;
-  const total = isCold ? item.price * volClamped * days : item.price * days;
+  const total = item.price * days;
 
   // Two-tap range picker: 1st tap = start (single day), 2nd later tap = end.
   // Any tap once a full range exists starts a fresh selection.
@@ -89,11 +84,11 @@ export function BookDetailScreen() {
     try {
       await createBooking({
         itemId: item._id,
-        itemType: isCold ? 'coldroom' : 'machine',
+        itemType: 'machine',
         itemTitle: { fr: item.fr, ar: item.ar },
         startDate: isoDay(sel0),
         endDate: isoDay(sel1),
-        capacity: isCold ? volClamped : 1,
+        capacity: 1,
       });
       Alert.alert(
         lang === 'ar' ? 'تم الحجز' : 'Réservation enregistrée',
@@ -111,17 +106,11 @@ export function BookDetailScreen() {
   };
   const cells = Array.from({ length: 35 }, (_, i) => i - 2);
 
-  const facts: { icon: IconName; k: string; v: string }[] = isCold
-    ? [
-        { icon: 'box', k: t('capacity'), v: `${(item as ColdRoom).m3} m³` },
-        { icon: 'thermo', k: t('temp'), v: (item as ColdRoom).temp },
-        { icon: 'pin', k: t('distance'), v: `${item.dist} km` },
-      ]
-    : [
-        { icon: 'pin', k: t('distance'), v: `${item.dist} km` },
-        { icon: 'check', k: t('available'), v: item.avail ? '✓' : '—' },
-        { icon: 'star', k: t('reviews'), v: String(item.reviews) },
-      ];
+  const facts: { icon: IconName; k: string; v: string }[] = [
+    { icon: 'pin', k: t('distance'), v: `${item.dist} km` },
+    { icon: 'check', k: t('available'), v: item.avail ? '✓' : '—' },
+    { icon: 'star', k: t('reviews'), v: String(item.reviews) },
+  ];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -129,10 +118,10 @@ export function BookDetailScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 150 }}>
           {/* hero */}
           <View>
-            <Photo icon={icon} tone={isCold ? '#6A938D' : '#5D8A84'} h={250} r={0} />
+            <Photo icon={icon} tone={'#5D8A84'} h={250} r={0} />
             <Glass strong style={[styles.backBtn, { top: insets.top + 8 }]}>
               <Tappable onPress={() => nav.goBack()} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="arrowL" size={20} color="#fff" />
+                <Icon name="arrowL" size={20} color={colors.tx} />
               </Tappable>
             </Glass>
             <View style={{ position: 'absolute', top: insets.top + 10, right: 16 }}>
@@ -205,23 +194,7 @@ export function BookDetailScreen() {
               </View>
             </View>
 
-            {/* cold: capacity stepper */}
-            {isCold && (
-              <View style={{ marginBottom: 16 }}>
-                <SectionHead title={`${t('capacity')} (m³)`} />
-                <Glass style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16 }}>
-                  <Tappable onPress={() => setVol((v) => Math.max(5, v - 5))}>
-                    <Icon name="minusc" size={30} color={colors.lime} />
-                  </Tappable>
-                  <Txt role="num" weight={800} size={22} color={colors.tx}>
-                    {volClamped}<Txt size={13} color={colors.txMut}>m³</Txt>
-                  </Txt>
-                  <Tappable onPress={() => setVol((v) => Math.min(capM3, v + 5))}>
-                    <Icon name="plusc" size={30} color={colors.lime} />
-                  </Tappable>
-                </Glass>
-              </View>
-            )}
+
 
             {/* dates */}
             <SectionHead title={t('select_dates')} />
@@ -274,7 +247,6 @@ export function BookDetailScreen() {
             <View>
               <Txt size={11} color={colors.txMut}>
                 {days} {lang === 'ar' ? 'أيام' : 'jours'}
-                {isCold ? ` · ${volClamped} m³` : ''}
               </Txt>
               <Txt role="num" weight={800} size={20} color={colors.tx}>
                 {fmtDZD(total)}
@@ -283,7 +255,7 @@ export function BookDetailScreen() {
             <GradientButton onPress={confirmBooking} style={{ flex: 1, paddingVertical: 15, gap: 8, opacity: booking ? 0.6 : 1 }}>
               <Icon name="calendar" size={19} color={colors.onAcc} />
               <Txt role="display" weight={700} size={15} color={colors.onAcc}>
-                {isCold ? t('book_now') : t('rent_now')}
+                {t('rent_now')}
               </Txt>
             </GradientButton>
           </View>

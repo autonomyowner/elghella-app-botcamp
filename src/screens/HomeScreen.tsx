@@ -8,10 +8,9 @@ import { Icon } from '../components/Icon';
 import { Tappable } from '../components/Tappable';
 import { Photo } from '../components/Photo';
 import { SearchBar, SectionHead, Tag } from '../components/ui';
-import { SaleCard } from '../components/cards';
 import { useL } from '../i18n/LangProvider';
 import { colors, gradients, gradDir } from '../theme/theme';
-import { fmtDZD, loc, type SaleItem } from '../data/mock';
+import { fmtDZD, loc } from '../data/mock';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAppNav } from '../navigation/types';
@@ -20,8 +19,6 @@ export function HomeScreen() {
   const { t, lang } = useL();
   const insets = useSafeAreaInsets();
   const nav = useAppNav();
-  const openSale = (item: SaleItem) => nav.navigate('SaleDetail', { id: item.id });
-  const salesRows = useQuery(api.sales.list, {});
   const machineRows = useQuery(api.machines.list, {});
   const me = useQuery(api.me.profile, {});
   const firstName = me?.name?.trim().split(/\s+/)[0];
@@ -29,7 +26,6 @@ export function HomeScreen() {
     .filter((m) => m.avail)
     .slice(0, 4)
     .map((m) => ({ ...m, id: m._id }));
-  const featured = (salesRows ?? []).slice(0, 4).map((s) => ({ ...s, id: s._id }));
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -68,7 +64,7 @@ export function HomeScreen() {
                 </View>
               </View>
               <View style={{ marginTop: 64 }}>
-                <SearchBar placeholder={t('search_home')} onPress={() => nav.navigate('sales')} />
+                <SearchBar placeholder={t('search_home')} onPress={() => nav.navigate('rent')} />
               </View>
             </View>
           </View>
@@ -108,18 +104,6 @@ export function HomeScreen() {
                   </Tappable>
                 ))}
               </ScrollView>
-            </View>
-
-            {/* featured equipment */}
-            <View style={{ marginBottom: 14 }}>
-              <SectionHead title={t('featured')} onAction={() => nav.navigate('sales')} />
-              <View style={styles.grid}>
-                {featured.map((s) => (
-                  <View key={s.id} style={{ width: '48%' }}>
-                    <SaleCard item={s} onOpen={openSale} />
-                  </View>
-                ))}
-              </View>
             </View>
           </View>
           <View style={{ height: 120 }} />

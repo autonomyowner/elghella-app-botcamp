@@ -11,14 +11,13 @@
 import type * as auth from "../auth.js";
 import type * as bookings from "../bookings.js";
 import type * as chat from "../chat.js";
-import type * as coldrooms from "../coldrooms.js";
+import type * as clearData from "../clearData.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as legal from "../legal.js";
 import type * as machines from "../machines.js";
 import type * as me from "../me.js";
 import type * as moderation from "../moderation.js";
-import type * as sales from "../sales.js";
 import type * as seed from "../seed.js";
 import type * as seedData from "../seedData.js";
 
@@ -32,14 +31,13 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   bookings: typeof bookings;
   chat: typeof chat;
-  coldrooms: typeof coldrooms;
+  clearData: typeof clearData;
   http: typeof http;
   items: typeof items;
   legal: typeof legal;
   machines: typeof machines;
   me: typeof me;
   moderation: typeof moderation;
-  sales: typeof sales;
   seed: typeof seed;
   seedData: typeof seedData;
 }>;

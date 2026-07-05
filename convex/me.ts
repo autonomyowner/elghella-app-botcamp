@@ -10,18 +10,6 @@ export const profile = query({
   },
 });
 
-export const myListings = query({
-  args: {},
-  handler: async (ctx) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return [];
-    return await ctx.db
-      .query('sales')
-      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
-      .collect();
-  },
-});
-
 export const myBookings = query({
   args: {},
   handler: async (ctx) => {
@@ -45,8 +33,8 @@ export const deleteAccount = mutation({
     if (!userId) throw new Error('Not authenticated');
 
     // App data owned by the user.
-    const sales = await ctx.db
-      .query('sales')
+    const machines = await ctx.db
+      .query('machines')
       .withIndex('by_owner', (q) => q.eq('ownerId', userId))
       .collect();
     const bookings = await ctx.db
@@ -61,7 +49,7 @@ export const deleteAccount = mutation({
       .query('blocks')
       .withIndex('by_user', (q) => q.eq('userId', userId))
       .collect();
-    for (const doc of [...sales, ...bookings, ...reports, ...blocks]) {
+    for (const doc of [...machines, ...bookings, ...reports, ...blocks]) {
       await ctx.db.delete(doc._id);
     }
 

@@ -40,8 +40,8 @@ export function MessagesScreen() {
                 <Icon name="chat" size={40} color={colors.txMut} />
                 <Txt size={14} color={colors.txDim} align="center" style={{ marginTop: 14 }}>
                   {lang === 'ar'
-                    ? 'لا رسائل بعد. تواصل مع مالك آلة أو غرفة تبريد لبدء محادثة.'
-                    : "Aucun message. Contactez le propriétaire d'une machine ou chambre froide pour démarrer."}
+                    ? 'لا رسائل بعد. تواصل مع مالك آلة لبدء محادثة.'
+                    : "Aucun message. Contactez le propriétaire d'une machine pour démarrer."}
                 </Txt>
               </View>
             ) : (

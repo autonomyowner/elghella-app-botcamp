@@ -4,7 +4,7 @@ import { Id } from './_generated/dataModel';
 
 export const get = query({
   args: {
-    table: v.union(v.literal('sales'), v.literal('machines'), v.literal('coldrooms')),
+    table: v.literal('machines'),
     id: v.string(),
   },
   handler: async (ctx, { table, id }) => {
